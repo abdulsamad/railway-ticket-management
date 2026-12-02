@@ -152,7 +152,9 @@ INSERT INTO `users` (`id`, `uid`, `phone`, `password`, `trn_date`) VALUES
 -- Indexes for table `admin`
 --
 ALTER TABLE `admin`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uid` (`uid`),
+  ADD UNIQUE KEY `phone` (`phone`);
 
 --
 -- Indexes for table `passgeneration`
@@ -170,7 +172,9 @@ ALTER TABLE `ticketgeneration`
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uid` (`uid`),
+  ADD UNIQUE KEY `phone` (`phone`);
 
 --
 -- AUTO_INCREMENT for dumped tables

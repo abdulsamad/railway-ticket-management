@@ -1,22 +1,40 @@
 <?php
 	require __DIR__ . '/includes/app.php';
-	
-	if (isset($_POST['uid']) && isset($_POST['phone']) && isset($_POST['password'])){
-		$uid = stripslashes($_POST['uid']);
-		$uid = mysqli_real_escape_string($conn, $uid); 
-		$phone = stripslashes($_POST['phone']);
-		$phone = mysqli_real_escape_string($conn, $phone);
-		$trn_date = date("Y-m-d H:i:s");
 
-		$sql=mysqli_query($conn, "SELECT * FROM users WHERE uid='$uid' OR phone='$uid'");
-		
-		if(mysqli_num_rows($sql)>=1){
-			echo "<div class='alert alert-danger mb-0' role='alert'>
-							Sorry! User with same UID or Phone already exists.
-						</div>";
+	$registered = false;
+	$error = '';
+	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+		$uid = trim(post_string('uid'));
+		$phone = trim(post_string('phone'));
+		$password = post_string('password');
+
+		if (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $uid)) {
+			$error = 'UID must be 3-50 characters: letters, numbers, dot, dash or underscore.';
+		} elseif (!preg_match('/^[0-9]{7,15}$/', $phone)) {
+			$error = 'Please enter a valid phone number.';
+		} elseif ($password === '') {
+			$error = 'Please enter a password.';
 		} else {
-			$query = "INSERT into `users` (uid, password, phone, trn_date) VALUES ('$uid', '".password_hash($_POST['password'], PASSWORD_DEFAULT)."', '$phone', '$trn_date')";
-			$result = mysqli_query($conn, $query);
+			// Login accepts a uid or a phone, so neither value may match any existing uid or phone.
+			$stmt = $conn->prepare('SELECT 1 FROM users WHERE uid IN (?, ?) OR phone IN (?, ?)');
+			$stmt->bind_param('ssss', $uid, $phone, $uid, $phone);
+			$stmt->execute();
+
+			if ($stmt->get_result()->num_rows > 0) {
+				$error = 'Sorry! User with same UID or Phone already exists.';
+			} else {
+				$hash = password_hash($password, PASSWORD_DEFAULT);
+				$trnDate = date('Y-m-d H:i:s');
+				$stmt = $conn->prepare('INSERT INTO users (uid, password, phone, trn_date) VALUES (?, ?, ?, ?)');
+				$stmt->bind_param('ssss', $uid, $hash, $phone, $trnDate);
+				try {
+					$stmt->execute();
+					$registered = true;
+				} catch (mysqli_sql_exception $e) {
+					error_log('Registration failed: ' . $e->getMessage());
+					$error = 'Sorry! Account creation failed.';
+				}
+			}
 		}
 	}
 ?>
@@ -55,19 +73,13 @@
 
 		<form action="register.php" method="POST">
 			<div class="container">
-				<?php
-				if(isset($result)){
-					if($result){
-						echo "<div class='alert alert-success' role='alert'>
-										You're successfully regitered! Please <a href='index.php'>login</a> to continue.
-									</div>";
-					} else {
-						echo "<div class='alert alert-danger' role='alert'>
-										Sorry! Account creation failed.
-									</div>";
-					}
-				}
-				?>
+				<?php if ($registered) { ?>
+					<div class='alert alert-success' role='alert'>
+						You're successfully registered! Please <a href='index.php'>login</a> to continue.
+					</div>
+				<?php } elseif ($error !== '') { ?>
+					<div class='alert alert-danger' role='alert'><?php echo e($error) ?></div>
+				<?php } ?>
 				<div class="input-group flex-nowrap my-4">
 					<div class="input-group-prepend">
 						<span class="input-group-text">🆔</span>
