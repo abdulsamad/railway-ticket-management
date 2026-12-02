@@ -16,3 +16,9 @@ try {
 }
 
 session_start();
+
+// Escapes a value for HTML output.
+function e($value): string
+{
+	return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}

@@ -94,22 +94,22 @@
 					<?php
 						while ($row = $result -> fetch_assoc()){ ?>
 								<tr>
-									<td class="table-content"><?php echo $row['uid'] ?></td>
-									<td class="table-content"><?php echo $row['ticket_no'] ?></td>
-									<td class="table-content"><?php echo $row['source'] ?></td>
-									<td class="table-content"><?php echo $row['destination'] ?></td>
+									<td class="table-content"><?php echo e($row['uid']) ?></td>
+									<td class="table-content"><?php echo e($row['ticket_no']) ?></td>
+									<td class="table-content"><?php echo e($row['source']) ?></td>
+									<td class="table-content"><?php echo e($row['destination']) ?></td>
 									<td class="table-content"><?php echo $row['class'] == '1' ? 'First' : 'Second' ?></td>
 									<td class="table-content"><?php echo $row['type'] == '1' ? 'Single' : 'Return' ?></td>
-									<td class="table-content"><?php echo $row['no_of_ticket'] ?></td>
-									<td class="table-content"><?php echo $row['fare'] ?></td>
-									<td class="table-content"><?php echo $row['boarding_time'] ?></td>
-									<td class="table-content"><?php echo $row['booking_time'] ?></td>
+									<td class="table-content"><?php echo e($row['no_of_ticket']) ?></td>
+									<td class="table-content"><?php echo e($row['fare']) ?></td>
+									<td class="table-content"><?php echo e($row['boarding_time']) ?></td>
+									<td class="table-content"><?php echo e($row['booking_time']) ?></td>
 									<td class="table-content">
 										<?php
 												$file = 'temp/'.$row['ticket_no'].'.png';
 												QRcode::png($row['ticket_no'], $file, 'H', 10, 2);
 										?>
-										<img height="24" width="24" src="temp/<?php echo $row['ticket_no'] ?>.png" alt="Ticket QR Code">
+										<img height="24" width="24" src="temp/<?php echo e($row['ticket_no']) ?>.png" alt="Ticket QR Code">
 									</td>
 								</tr>
 						<?php
@@ -145,20 +145,20 @@
 					<?php
 						while ($row1 = $result1 -> fetch_assoc()){ ?>
 								<tr>
-									<td class="table-content"><?php echo $row1['uid'] ?></td>
-									<td class="table-content"><?php echo $row1['ticket_no'] ?></td>
-									<td class="table-content"><?php echo $row1['source'] ?></td>
-									<td class="table-content"><?php echo $row1['destination'] ?></td>
+									<td class="table-content"><?php echo e($row1['uid']) ?></td>
+									<td class="table-content"><?php echo e($row1['ticket_no']) ?></td>
+									<td class="table-content"><?php echo e($row1['source']) ?></td>
+									<td class="table-content"><?php echo e($row1['destination']) ?></td>
 									<td class="table-content"><?php echo $row1['class'] == '1' ? 'First' : 'Second' ?></td>
-									<td class="table-content"><?php echo $row1['fare'] ?></td>
-									<td class="table-content"><?php echo $row1['valid_to'] ?></td>
-									<td class="table-content"><?php echo $row1['booking_time'] ?></td>
+									<td class="table-content"><?php echo e($row1['fare']) ?></td>
+									<td class="table-content"><?php echo e($row1['valid_to']) ?></td>
+									<td class="table-content"><?php echo e($row1['booking_time']) ?></td>
 									<td class="table-content">
 										<?php
 												$file = 'temp/'.$row1['ticket_no'].'.png';
 												QRcode::png($row1['ticket_no'], $file, 'H', 10, 2);
 										?>
-										<img height="24" width="24" src="temp/<?php echo $row1['ticket_no'] ?>.png" alt="Ticket QR Code">
+										<img height="24" width="24" src="temp/<?php echo e($row1['ticket_no']) ?>.png" alt="Ticket QR Code">
 									</td>
 								</tr>
 						<?php

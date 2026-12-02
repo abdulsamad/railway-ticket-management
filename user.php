@@ -32,7 +32,7 @@
 		"order_id"          => $razorpayOrderId,
 	];
 
-	$json = json_encode($data);
+	$json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP);
    $_SESSION['amount'] = $amount / 100;
 ?>
 
