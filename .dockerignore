@@ -1,0 +1,14 @@
+# Only the app goes into the image. Settings come from the environment, the
+# database service mounts the SQL files itself, and the test stack
+# (tests/compose.yml) mounts what it needs.
+.git
+.env
+.env.example
+.dockerignore
+docker
+screenshots
+tests
+database
+*.sql
+*.md
+docker-compose.yml

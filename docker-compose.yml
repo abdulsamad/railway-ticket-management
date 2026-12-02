@@ -1,0 +1,47 @@
+# RailMumbai with MySQL and demo data.
+#   docker compose up --build
+# then open http://localhost:8080 (sign-ins are in the README).
+
+name: railmumbai
+
+services:
+  db:
+    image: mysql:8.4
+    # The database is created with the DB_ settings from .env on the first start.
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-railway}
+      MYSQL_USER: ${DB_USER:-railway}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-easypassword}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      TZ: Asia/Kolkata
+    volumes:
+      - ./railway.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./database/demo.sql:/docker-entrypoint-initdb.d/2-demo.sql:ro
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # Over TCP, so it only passes once the demo data is loaded and MySQL restarts for real.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\""]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    # Settings from .env (see .env.example). DB_HOST is always the db service.
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-railway}
+      DB_USER: ${DB_USER:-railway}
+      DB_PASSWORD: ${DB_PASSWORD:-easypassword}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
