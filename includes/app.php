@@ -89,3 +89,29 @@ function authenticate(mysqli $conn, string $table, string $login, string $passwo
 	}
 	return null;
 }
+
+// Checks the Razorpay payment for the order user.php created in this session.
+// The caller must unset the order after booking so a payment buys one booking only.
+function verify_payment(string $keyId, string $keySecret): bool
+{
+	require_once __DIR__ . '/../razorpay-php/Razorpay.php';
+
+	$orderId = $_SESSION['razorpay_order_id'] ?? '';
+	$paymentId = post_string('razorpay_payment_id');
+	$signature = post_string('razorpay_signature');
+	if ($orderId === '' || $paymentId === '' || $signature === '') {
+		return false;
+	}
+
+	$api = new Razorpay\Api\Api($keyId, $keySecret);
+	try {
+		$api->utility->verifyPaymentSignature([
+			'razorpay_order_id' => $orderId,
+			'razorpay_payment_id' => $paymentId,
+			'razorpay_signature' => $signature,
+		]);
+		return true;
+	} catch (Razorpay\Api\Errors\SignatureVerificationError $e) {
+		return false;
+	}
+}

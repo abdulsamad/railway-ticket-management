@@ -1,39 +1,15 @@
 <?php
 	require __DIR__ . '/includes/app.php';
-	require __DIR__ . '/razorpay-php/Razorpay.php';
 
-	if(!isset($_SESSION['uid'])){
-		header('Location: index.php');
-		die("Sorry! You're not logged In.");
-	}
-
-	use Razorpay\Api\Api;
-	use Razorpay\Api\Errors\SignatureVerificationError;
-
-	$success = true;
+	$uid = require_user();
 
 	$error = "Payment Failed";
 
-	if (empty($_POST['razorpay_payment_id']) === false){
-			$api = new Api($RazorpayKeyId, $RazorpayKeySecret);
-
-			try {
-					$attributes = array(
-							'razorpay_order_id' => $_SESSION['razorpay_order_id'],
-							'razorpay_payment_id' => $_POST['razorpay_payment_id'],
-							'razorpay_signature' => $_POST['razorpay_signature']
-					);
-
-					$api->utility->verifyPaymentSignature($attributes);
-			} catch(SignatureVerificationError $e) {
-					$success = false;
-					$error = 'Razorpay Error : ' . $e->getMessage();
-			}
-	}
+	// Every booking needs a verified payment for the order user.php created.
+	$success = verify_payment($RazorpayKeyId, $RazorpayKeySecret);
 
 	if ($success === true){
 		if($_POST['source']  && $_POST['destination'] && $_POST['via'] && $_POST['class'] &&	$_POST['duration']){
-			$uid = $_SESSION['uid'];
 			$source = $_POST['source'];
 			$destination = $_POST['destination'];
 			$via = $_POST['via'];
@@ -53,6 +29,8 @@
 			$stmt->bind_param('sssssiississ', $uid, $uniqueTicketNo, $source, $destination, $via, $class, $duration, $valid_from, $valid_to, $amount, $valid_from, $uniqueTicketNo);
 
 			if ($stmt->execute() === TRUE) {
+				// The order is used up: the same payment cannot book again.
+				unset($_SESSION['razorpay_order_id'], $_SESSION['amount']);
 				$queryResult = true;
 			} else {
 				$error = "Error: " . $conn->error;
