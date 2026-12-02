@@ -2,7 +2,7 @@
 	require __DIR__ . '/../includes/app.php';
 	require __DIR__ . '/../phpqrcode/qrlib.php';
 
-	if(!isset($_SESSION['adminUidorPhone'])){
+	if(!isset($_SESSION['admin_uid'])){
 		header('Location: index.php');
 		die();
 	}

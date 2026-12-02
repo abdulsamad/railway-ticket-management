@@ -2,7 +2,7 @@
 	require __DIR__ . '/includes/app.php';
 	require __DIR__ . '/razorpay-php/Razorpay.php';
 
-	if(!isset($_SESSION['uidorPhone'])){
+	if(!isset($_SESSION['uid'])){
 		header('Location: index.php');
 		die("Sorry! You're not logged In.");
 	}
@@ -33,7 +33,7 @@
 
 	if ($success === true){
 		if($_POST['source']  && $_POST['destination'] && $_POST['via'] && $_POST['class'] &&	$_POST['duration']){
-			$uid = $_SESSION['uidorPhone'];
+			$uid = $_SESSION['uid'];
 			$source = $_POST['source'];
 			$destination = $_POST['destination'];
 			$via = $_POST['via'];
@@ -42,7 +42,7 @@
 			$valid_from = date("Y-m-d H:i:s");
 			$valid_to = $duration == '1' ? date('Y-m-d', strtotime("+1 months", strtotime(strftime("%Y%m%d%H%M%S")))) : date('Y-m-d', strtotime("+3 months", strtotime(strftime("%Y%m%d%H%M%S"))));
 			$currentTime = strftime("%Y%m%d%H%M%S");
-			$uniqueTicketNo = 'RM'.$currentTime.$_SESSION['uidorPhone'];
+			$uniqueTicketNo = 'RM'.$currentTime.$_SESSION['uid'];
 			$amount = $_SESSION['amount'];
 			
 			$stmt = $conn->prepare('INSERT INTO passbooking (uid, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');

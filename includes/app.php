@@ -22,3 +22,33 @@ function e($value): string
 {
 	return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
+
+function redirect(string $location): void
+{
+	header('Location: ' . $location);
+	exit;
+}
+
+// Reads a POST field as a string. Arrays and missing fields become ''.
+function post_string(string $key): string
+{
+	$value = $_POST[$key] ?? '';
+	return is_string($value) ? $value : '';
+}
+
+// Returns the uid of the account in $table (users or admin) whose uid or phone
+// matches $login and whose password is correct, or null.
+function authenticate(mysqli $conn, string $table, string $login, string $password): ?string
+{
+	$stmt = $conn->prepare("SELECT uid, password FROM `$table` WHERE uid = ? OR phone = ?");
+	$stmt->bind_param('ss', $login, $login);
+	$stmt->execute();
+	$result = $stmt->get_result();
+	while ($row = $result->fetch_assoc()) {
+		// Legacy hash: md5 of the stripslashed, escaped password, as register.php stores it.
+		if (hash_equals($row['password'], md5($conn->real_escape_string(stripslashes($password))))) {
+			return $row['uid'];
+		}
+	}
+	return null;
+}

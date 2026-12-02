@@ -2,7 +2,7 @@
 	require __DIR__ . '/includes/app.php';
 	require __DIR__ . '/razorpay-php/Razorpay.php';
 
-	if(!isset($_SESSION['uidorPhone'])){
+	if(!isset($_SESSION['uid'])){
 		header('Location: index.php');
 		die("Sorry! You're not logged In.");
 	}
@@ -40,10 +40,10 @@
 			$destination = $_POST['destination'];
 			$class = (int)$_POST['class'];
 			$boardingtime = $_POST['boarding_time'];
-			$uid = $_SESSION['uidorPhone'];
+			$uid = $_SESSION['uid'];
 			$currentTimeDate = date("Y-m-d H:i:s");
 			$currentTimeStamp = strftime("%Y%m%d%H%M%S");
-			$uniqueTicketNo = 'RM'.$currentTimeStamp.$_SESSION['uidorPhone'];
+			$uniqueTicketNo = 'RM'.$currentTimeStamp.$_SESSION['uid'];
 			$amount = $_SESSION['amount'];
 			
 			$stmt = $conn->prepare('INSERT INTO ticketgeneration (ticket_no, uid, source, destination, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');

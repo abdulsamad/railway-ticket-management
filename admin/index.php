@@ -1,25 +1,18 @@
 <?php
 	require __DIR__ . '/../includes/app.php';
 
-	if(isset($_SESSION['adminUidorPhone'])){
-		header('Location: dashboard.php');
-		die();
+	if (isset($_SESSION['admin_uid'])) {
+		redirect('dashboard.php');
 	}
 
-	if (isset($_POST['adminUidorPhone']) && isset($_POST['password'])){
-		$adminUidorPhone = stripslashes($_POST['adminUidorPhone']);
-		$adminUidorPhone = mysqli_real_escape_string($conn,$adminUidorPhone); 
-		$password = stripslashes($_POST['password']);
-		$password = mysqli_real_escape_string($conn,$password);
-		$password = md5($password);
-		
-		$query = "SELECT * FROM `admin` WHERE password='$password' AND uid='$adminUidorPhone' OR phone='$adminUidorPhone'";
-		$result = mysqli_query($conn, $query) or die(mysql_error());
-		$rows = mysqli_num_rows($result);
-
-		if ($rows == 1){
-			header("Location: dashboard.php");
-			$_SESSION['adminUidorPhone']	= $adminUidorPhone;
+	$error = '';
+	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+		$adminUid = authenticate($conn, 'admin', trim(post_string('adminUidorPhone')), post_string('password'));
+		if ($adminUid === null) {
+			$error = "Sorry! You've entered invalid credentials.";
+		} else {
+			$_SESSION['admin_uid'] = $adminUid;
+			redirect('dashboard.php');
 		}
 	}
 ?>
@@ -58,13 +51,9 @@
 
 		<form action="index.php" method="POST">
 			<div class="container">
-				<?php
-				if(isset($result) && $rows == 0){
-					echo "<div class='alert alert-danger' role='alert'>
-									Sorry! You've entered invalid credentials.
-								</div>";
-				}
-				?>
+				<?php if ($error !== '') { ?>
+					<div class='alert alert-danger' role='alert'><?php echo e($error) ?></div>
+				<?php } ?>
 				<div class="input-group flex-nowrap my-4">
 					<div class="input-group-prepend">
 						<span class="input-group-text">🆔</span>

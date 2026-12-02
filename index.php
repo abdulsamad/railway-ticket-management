@@ -1,25 +1,18 @@
 <?php
 	require __DIR__ . '/includes/app.php';
 
-	if(isset($_SESSION['uidorPhone'])){
-		header('Location: user.php');
+	if (isset($_SESSION['uid'])) {
+		redirect('user.php');
 	}
 
-	if (isset($_POST['uidorPhone']) && isset($_POST['password'])){
-		$uidorPhone = stripslashes($_POST['uidorPhone']);
-		$uidorPhone = mysqli_real_escape_string($conn,$uidorPhone); 
-		$password = stripslashes($_POST['password']);
-		$password = mysqli_real_escape_string($conn,$password);
-		$password = md5($password);
-
-		$query = "SELECT * FROM `users` WHERE password='$password' AND uid='$uidorPhone' OR phone='$uidorPhone'";
-		$result = mysqli_query($conn, $query) or die(mysql_error());
-		$rows = mysqli_num_rows($result);
-
-		if ($rows == 1){
-			$_SESSION['uidorPhone'] = $uidorPhone;
-
-			header("Location: user.php");
+	$error = '';
+	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+		$uid = authenticate($conn, 'users', trim(post_string('uidorPhone')), post_string('password'));
+		if ($uid === null) {
+			$error = "Sorry! You've entered invalid credentials.";
+		} else {
+			$_SESSION['uid'] = $uid;
+			redirect('user.php');
 		}
 	}
 ?>
@@ -57,13 +50,9 @@
 
 		<form action="index.php" method="POST">
 			<div class="container">
-				<?php
-				if(isset($result) && $rows == 0){
-					echo "<div class='alert alert-danger' role='alert'>
-									Sorry! You've entered invalid credentials.
-								</div>";
-				}
-				?>
+				<?php if ($error !== '') { ?>
+					<div class='alert alert-danger' role='alert'><?php echo e($error) ?></div>
+				<?php } ?>
 				<div class="input-group flex-nowrap my-4">
 					<div class="input-group-prepend">
 						<span class="input-group-text">🆔</span>
