@@ -8,6 +8,7 @@
 	}
 
 	$id = $_GET['id'];
+	$id = mysqli_real_escape_string($conn, $id);
 	$sql = "SELECT * FROM ticketgeneration WHERE barcode='$id'";
 	$result = $conn->query($sql);
 
