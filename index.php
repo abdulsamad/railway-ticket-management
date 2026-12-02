@@ -7,14 +7,18 @@
 
 	$error = '';
 	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-		$uid = authenticate($conn, 'users', trim(post_string('uidorPhone')), post_string('password'));
-		if ($uid === null) {
-			$error = "Sorry! You've entered invalid credentials.";
+		if (!csrf_valid()) {
+			$error = 'Your session expired. Please try again.';
 		} else {
-			// New session id on login prevents session fixation.
-			session_regenerate_id(true);
-			$_SESSION['uid'] = $uid;
-			redirect('user.php');
+			$uid = authenticate($conn, 'users', trim(post_string('uidorPhone')), post_string('password'));
+			if ($uid === null) {
+				$error = "Sorry! You've entered invalid credentials.";
+			} else {
+				// New session id on login prevents session fixation.
+				session_regenerate_id(true);
+				$_SESSION['uid'] = $uid;
+				redirect('user.php');
+			}
 		}
 	}
 ?>
@@ -52,6 +56,7 @@
 
 		<form action="index.php" method="POST">
 			<div class="container">
+				<?php echo csrf_field() ?>
 				<?php if ($error !== '') { ?>
 					<div class='alert alert-danger' role='alert'><?php echo e($error) ?></div>
 				<?php } ?>

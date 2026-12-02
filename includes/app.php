@@ -44,6 +44,20 @@ function post_string(string $key): string
 	return is_string($value) ? $value : '';
 }
 
+function csrf_field(): string
+{
+	if (empty($_SESSION['csrf_token'])) {
+		$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+	}
+	return '<input type="hidden" name="csrf_token" value="' . $_SESSION['csrf_token'] . '">';
+}
+
+function csrf_valid(): bool
+{
+	return isset($_SESSION['csrf_token'])
+		&& hash_equals($_SESSION['csrf_token'], post_string('csrf_token'));
+}
+
 // Returns the uid of the account in $table (users or admin) whose uid or phone
 // matches $login and whose password is correct, or null.
 function authenticate(mysqli $conn, string $table, string $login, string $password): ?string

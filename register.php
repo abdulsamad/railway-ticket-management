@@ -8,7 +8,9 @@
 		$phone = trim(post_string('phone'));
 		$password = post_string('password');
 
-		if (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $uid)) {
+		if (!csrf_valid()) {
+			$error = 'Your session expired. Please try again.';
+		} elseif (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $uid)) {
 			$error = 'UID must be 3-50 characters: letters, numbers, dot, dash or underscore.';
 		} elseif (!preg_match('/^[0-9]{7,15}$/', $phone)) {
 			$error = 'Please enter a valid phone number.';
@@ -73,6 +75,7 @@
 
 		<form action="register.php" method="POST">
 			<div class="container">
+				<?php echo csrf_field() ?>
 				<?php if ($registered) { ?>
 					<div class='alert alert-success' role='alert'>
 						You're successfully registered! Please <a href='index.php'>login</a> to continue.
