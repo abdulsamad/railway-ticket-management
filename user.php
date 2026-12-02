@@ -22,7 +22,6 @@
 		"amount"            => $amount,
 		"name"              => "Rail Mumbai",
 		"description"       => "Dummy Mumbai railway ticket booking site.",
-		"image"             => "https://source.unsplash.com/60x60/?railway",
 		"notes"             => [
 		"address"           => "New Street, Old House, Random Colony",
 		"merchant_order_id" => "12312321",
