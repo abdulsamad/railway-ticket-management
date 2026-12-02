@@ -4,7 +4,7 @@ Simple Railway Ticket Management System with [Razorpay](https://razorpay.com) Pa
 
 ### Local Setup
 
-Requirements: PHP 7.4+ with the `mysqli` and `gd` extensions, MySQL 8, and a [Razorpay](https://razorpay.com) account (test mode keys are enough).
+Requirements: PHP 8.3+ (tested on 8.3 and 8.6) with the `mysqli` and `gd` extensions, MySQL 8, and a [Razorpay](https://razorpay.com) account (test mode keys are enough).
 
 1. Create the database and user (these match the defaults in `config.sample.php`):
 
