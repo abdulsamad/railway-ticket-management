@@ -56,7 +56,7 @@
 			<h1>Admin LogIn</h1>
 		</div>
 
-		<form action=<?php echo $_SERVER["PHP_SELF"]; ?> method="POST">
+		<form action="index.php" method="POST">
 			<div class="container">
 				<?php
 				if(isset($result) && $rows == 0){

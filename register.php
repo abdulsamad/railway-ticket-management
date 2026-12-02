@@ -55,7 +55,7 @@
 		</div>
 
 
-		<form action=<?php echo $_SERVER["PHP_SELF"]; ?> method="POST">
+		<form action="register.php" method="POST">
 			<div class="container">
 				<?php
 				if(isset($result)){
