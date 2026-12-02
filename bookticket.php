@@ -3,7 +3,8 @@
 
 	$uid = require_user();
 
-	$error = "Payment Failed";
+	$queryResult = false;
+	$error = 'Payment could not be verified.';
 
 	// Every booking needs a verified payment for the order user.php created.
 	$success = verify_payment($RazorpayKeyId, $RazorpayKeySecret);
@@ -17,32 +18,35 @@
 			$destination = $_POST['destination'];
 			$class = (int)$_POST['class'];
 			$boardingtime = $_POST['boarding_time'];
-			$currentTimeDate = date("Y-m-d H:i:s");
-			$currentTimeStamp = strftime("%Y%m%d%H%M%S");
-			$uniqueTicketNo = 'RM'.$currentTimeStamp.$_SESSION['uid'];
-			$amount = $_SESSION['amount'];
-			
-			$stmt = $conn->prepare('INSERT INTO ticketgeneration (ticket_no, uid, source, destination, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-			$stmt->bind_param('ssssisiisss', $uniqueTicketNo, $uid, $source, $destination, $class, $type, $number, $amount, $boardingtime, $currentTimeDate, $uniqueTicketNo);
-			$stmt->execute();
+			$ticketNo = new_ticket_number();
+			$amount = (int) $_SESSION['amount'];
+			$bookingTime = date('Y-m-d H:i:s');
 
-			$stmt = $conn->prepare('INSERT INTO ticketbooking (uid, source, destination, via, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-			$stmt->bind_param('ssssisiisss', $uid, $source, $destination, $via, $class, $type, $number, $amount, $boardingtime, $currentTimeDate, $uniqueTicketNo);
+			try {
+				$conn->begin_transaction();
 
-			if ($stmt->execute() === TRUE) {
+				$stmt = $conn->prepare('INSERT INTO ticketgeneration (ticket_no, uid, source, destination, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+				$stmt->bind_param('ssssisiisss', $ticketNo, $uid, $source, $destination, $class, $type, $number, $amount, $boardingtime, $bookingTime, $ticketNo);
+				$stmt->execute();
+
+				$stmt = $conn->prepare('INSERT INTO ticketbooking (uid, source, destination, via, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+				$stmt->bind_param('ssssisiisss', $uid, $source, $destination, $via, $class, $type, $number, $amount, $boardingtime, $bookingTime, $ticketNo);
+				$stmt->execute();
+
+				$conn->commit();
+
 				// The order is used up: the same payment cannot book again.
 				unset($_SESSION['razorpay_order_id'], $_SESSION['amount']);
 				$queryResult = true;
-			} else {
-				$error = "Error: " . $conn->error;
-				$queryResult = true;
+			} catch (mysqli_sql_exception $e) {
+				$conn->rollback();
+				error_log('Ticket booking failed: ' . $e->getMessage());
+				$error = 'Booking failed. Please try again.';
 			}
 		} else {
 			header('Location: index.php');
 			die("Sorry! Please enter all your details properly.");
 		}
-	} else{
-		$queryResult = false;
 	}
 ?>
 
@@ -86,7 +90,11 @@
 					</h2>
 				</div>
 				<div class="my-2 text-center">
-					<a href="ticket.php?id=<?php echo $uniqueTicketNo ?>" class="btn btn-primary mt-4">Show Ticket</a>
+					<?php if ($queryResult) { ?>
+						<a href="ticket.php?id=<?php echo e(urlencode($ticketNo)) ?>" class="btn btn-primary mt-4">Show Ticket</a>
+					<?php } else { ?>
+						<p class="mt-4"><?php echo e($error) ?></p>
+					<?php } ?>
 				</div>
 			</div>
 		</div>

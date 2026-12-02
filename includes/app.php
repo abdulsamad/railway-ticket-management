@@ -132,3 +132,9 @@ function verify_payment(string $keyId, string $keySecret): bool
 		return false;
 	}
 }
+
+// Random suffix keeps ticket numbers unguessable and unique within a second.
+function new_ticket_number(): string
+{
+	return 'RM' . date('YmdHis') . strtoupper(bin2hex(random_bytes(4)));
+}
