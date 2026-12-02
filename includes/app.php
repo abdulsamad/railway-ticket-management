@@ -25,6 +25,8 @@ session_set_cookie_params([
 ini_set('session.use_strict_mode', '1');
 session_start();
 
+const VIA_STATIONS = ['none', 'Thane', 'Vashi', 'Snpd', 'Dadar'];
+
 // Escapes a value for HTML output.
 function e($value): string
 {
@@ -137,4 +139,10 @@ function verify_payment(string $keyId, string $keySecret): bool
 function new_ticket_number(): string
 {
 	return 'RM' . date('YmdHis') . strtoupper(bin2hex(random_bytes(4)));
+}
+
+// Source and destination are free text; keep them non-empty and bounded.
+function valid_place(string $place): bool
+{
+	return $place !== '' && strlen($place) <= 100;
 }

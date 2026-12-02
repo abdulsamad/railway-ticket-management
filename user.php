@@ -136,16 +136,14 @@
                            </label>
                         </div>
                         <div class="form-group mb-3 mt-2">
-                           <input type="number" name="number" class="form-control" placeholder="Number Of Ticket" value="1" required>
+                           <input type="number" name="number" class="form-control" placeholder="Number Of Ticket" value="1" min="1" max="10" required>
                         </div>
                         <div class="form-group">
                            <label for="via">Via</label>
                            <select name="via" class="form-control" id="via" required>
-                              <option value="none">none</option>
-                              <option value="Thane">Thane</option>
-                              <option value="Vashi">Vashi</option>
-                              <option value="Snpd">Snpd</option>
-                              <option value="Dadar">Dadar</option>
+                              <?php foreach (VIA_STATIONS as $station) { ?>
+                              <option value="<?php echo e($station) ?>"><?php echo e($station) ?></option>
+                              <?php } ?>
                            </select>
                         </div>
                      </div>
@@ -211,12 +209,10 @@
                         </div>
                         <div class="form-group">
                            <label for="via">Via</label>
-                           <select name="via" class="form-control" id="via">
-                              <option value="none">none</option>
-                              <option value="Thane">Thane</option>
-                              <option value="Vashi">Vashi</option>
-                              <option value="Snpd">Snpd</option>
-                              <option value="Dadar">Dadar</option>
+                           <select name="via" class="form-control" id="via" required>
+                              <?php foreach (VIA_STATIONS as $station) { ?>
+                              <option value="<?php echo e($station) ?>"><?php echo e($station) ?></option>
+                              <?php } ?>
                            </select>
                         </div>
                      </div>

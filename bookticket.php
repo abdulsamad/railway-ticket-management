@@ -3,49 +3,50 @@
 
 	$uid = require_user();
 
+	$source = trim(post_string('source'));
+	$destination = trim(post_string('destination'));
+	$via = post_string('via');
+	$type = post_string('type');
+	$class = post_string('class');
+	$number = filter_var(post_string('number'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 10]]);
+	$boardingTime = post_string('boarding_time');
+	$boardingDate = DateTime::createFromFormat('!Y-m-d\TH:i', $boardingTime);
+
 	$queryResult = false;
-	$error = 'Payment could not be verified.';
+	$error = '';
 
-	// Every booking needs a verified payment for the order user.php created.
-	$success = verify_payment($RazorpayKeyId, $RazorpayKeySecret);
+	if (!valid_place($source) || !valid_place($destination) || !in_array($via, VIA_STATIONS, true)
+		|| !in_array($type, ['1', '2'], true) || !in_array($class, ['1', '2'], true) || $number === false
+		|| !$boardingDate || $boardingDate->format('Y-m-d\TH:i') !== $boardingTime) {
+		$error = 'Please enter all your journey details properly.';
+	} elseif (!verify_payment($RazorpayKeyId, $RazorpayKeySecret)) {
+		$error = 'Payment could not be verified.';
+	} else {
+		$ticketNo = new_ticket_number();
+		$classNo = (int) $class;
+		$amount = (int) $_SESSION['amount'];
+		$bookingTime = date('Y-m-d H:i:s');
 
-	if ($success === true){
-		if($_POST['source'] && $_POST['type'] && $_POST['number'] && $_POST['via'] &&	$_POST['destination'] && $_POST['class'] && $_POST['boarding_time']){
-			$source = $_POST['source'];
-			$type = $_POST['type'];
-			$number = (int)$_POST['number'];
-			$via = $_POST['via'];
-			$destination = $_POST['destination'];
-			$class = (int)$_POST['class'];
-			$boardingtime = $_POST['boarding_time'];
-			$ticketNo = new_ticket_number();
-			$amount = (int) $_SESSION['amount'];
-			$bookingTime = date('Y-m-d H:i:s');
+		try {
+			$conn->begin_transaction();
 
-			try {
-				$conn->begin_transaction();
+			$stmt = $conn->prepare('INSERT INTO ticketgeneration (ticket_no, uid, source, destination, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+			$stmt->bind_param('ssssisiisss', $ticketNo, $uid, $source, $destination, $classNo, $type, $number, $amount, $boardingTime, $bookingTime, $ticketNo);
+			$stmt->execute();
 
-				$stmt = $conn->prepare('INSERT INTO ticketgeneration (ticket_no, uid, source, destination, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-				$stmt->bind_param('ssssisiisss', $ticketNo, $uid, $source, $destination, $class, $type, $number, $amount, $boardingtime, $bookingTime, $ticketNo);
-				$stmt->execute();
+			$stmt = $conn->prepare('INSERT INTO ticketbooking (uid, source, destination, via, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+			$stmt->bind_param('ssssisiisss', $uid, $source, $destination, $via, $classNo, $type, $number, $amount, $boardingTime, $bookingTime, $ticketNo);
+			$stmt->execute();
 
-				$stmt = $conn->prepare('INSERT INTO ticketbooking (uid, source, destination, via, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-				$stmt->bind_param('ssssisiisss', $uid, $source, $destination, $via, $class, $type, $number, $amount, $boardingtime, $bookingTime, $ticketNo);
-				$stmt->execute();
+			$conn->commit();
 
-				$conn->commit();
-
-				// The order is used up: the same payment cannot book again.
-				unset($_SESSION['razorpay_order_id'], $_SESSION['amount']);
-				$queryResult = true;
-			} catch (mysqli_sql_exception $e) {
-				$conn->rollback();
-				error_log('Ticket booking failed: ' . $e->getMessage());
-				$error = 'Booking failed. Please try again.';
-			}
-		} else {
-			header('Location: index.php');
-			die("Sorry! Please enter all your details properly.");
+			// The order is used up: the same payment cannot book again.
+			unset($_SESSION['razorpay_order_id'], $_SESSION['amount']);
+			$queryResult = true;
+		} catch (mysqli_sql_exception $e) {
+			$conn->rollback();
+			error_log('Ticket booking failed: ' . $e->getMessage());
+			$error = 'Booking failed. Please try again.';
 		}
 	}
 ?>

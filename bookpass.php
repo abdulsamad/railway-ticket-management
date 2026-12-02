@@ -3,48 +3,48 @@
 
 	$uid = require_user();
 
+	$source = trim(post_string('source'));
+	$destination = trim(post_string('destination'));
+	$via = post_string('via');
+	$class = post_string('class');
+	$duration = post_string('duration');
+
 	$queryResult = false;
-	$error = 'Payment could not be verified.';
+	$error = '';
 
-	// Every booking needs a verified payment for the order user.php created.
-	$success = verify_payment($RazorpayKeyId, $RazorpayKeySecret);
+	if (!valid_place($source) || !valid_place($destination) || !in_array($via, VIA_STATIONS, true)
+		|| !in_array($class, ['1', '2'], true) || !in_array($duration, ['1', '2'], true)) {
+		$error = 'Please enter all your pass details properly.';
+	} elseif (!verify_payment($RazorpayKeyId, $RazorpayKeySecret)) {
+		$error = 'Payment could not be verified.';
+	} else {
+		$ticketNo = new_ticket_number();
+		$classNo = (int) $class;
+		$durationNo = (int) $duration;
+		$amount = (int) $_SESSION['amount'];
+		$validFrom = date('Y-m-d H:i:s');
+		$validTo = date('Y-m-d', strtotime($durationNo === 1 ? '+1 month' : '+3 months'));
 
-	if ($success === true){
-		if($_POST['source']  && $_POST['destination'] && $_POST['via'] && $_POST['class'] &&	$_POST['duration']){
-			$source = $_POST['source'];
-			$destination = $_POST['destination'];
-			$via = $_POST['via'];
-			$class = (int)$_POST['class'];
-			$duration = (int)$_POST['duration'];
-			$ticketNo = new_ticket_number();
-			$amount = (int) $_SESSION['amount'];
-			$validFrom = date('Y-m-d H:i:s');
-			$validTo = date('Y-m-d', strtotime($duration === 1 ? '+1 month' : '+3 months'));
+		try {
+			$conn->begin_transaction();
 
-			try {
-				$conn->begin_transaction();
+			$stmt = $conn->prepare('INSERT INTO passbooking (uid, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+			$stmt->bind_param('ssssiissis', $uid, $source, $destination, $via, $classNo, $durationNo, $validFrom, $validTo, $amount, $validFrom);
+			$stmt->execute();
 
-				$stmt = $conn->prepare('INSERT INTO passbooking (uid, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-				$stmt->bind_param('ssssiissis', $uid, $source, $destination, $via, $class, $duration, $validFrom, $validTo, $amount, $validFrom);
-				$stmt->execute();
+			$stmt = $conn->prepare('INSERT INTO passgeneration (uid, ticket_no, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+			$stmt->bind_param('sssssiississ', $uid, $ticketNo, $source, $destination, $via, $classNo, $durationNo, $validFrom, $validTo, $amount, $validFrom, $ticketNo);
+			$stmt->execute();
 
-				$stmt = $conn->prepare('INSERT INTO passgeneration (uid, ticket_no, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-				$stmt->bind_param('sssssiississ', $uid, $ticketNo, $source, $destination, $via, $class, $duration, $validFrom, $validTo, $amount, $validFrom, $ticketNo);
-				$stmt->execute();
+			$conn->commit();
 
-				$conn->commit();
-
-				// The order is used up: the same payment cannot book again.
-				unset($_SESSION['razorpay_order_id'], $_SESSION['amount']);
-				$queryResult = true;
-			} catch (mysqli_sql_exception $e) {
-				$conn->rollback();
-				error_log('Pass booking failed: ' . $e->getMessage());
-				$error = 'Booking failed. Please try again.';
-			}
-		} else {
-			header('Location: index.php');
-			die("Sorry! Please enter all your details properly.");
+			// The order is used up: the same payment cannot book again.
+			unset($_SESSION['razorpay_order_id'], $_SESSION['amount']);
+			$queryResult = true;
+		} catch (mysqli_sql_exception $e) {
+			$conn->rollback();
+			error_log('Pass booking failed: ' . $e->getMessage());
+			$error = 'Booking failed. Please try again.';
 		}
 	}
 ?>
