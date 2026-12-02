@@ -90,6 +90,23 @@ function authenticate(mysqli $conn, string $table, string $login, string $passwo
 	return null;
 }
 
+// Returns a ticket or pass row by barcode. Admins can see any booking; users
+// only their own. Visitors who are not logged in are sent to the login page.
+// $table is always a literal from our code (ticketgeneration or passgeneration).
+function fetch_booking(mysqli $conn, string $table, string $barcode): ?array
+{
+	if (isset($_SESSION['admin_uid'])) {
+		$stmt = $conn->prepare("SELECT * FROM `$table` WHERE barcode = ?");
+		$stmt->bind_param('s', $barcode);
+	} else {
+		$uid = require_user();
+		$stmt = $conn->prepare("SELECT * FROM `$table` WHERE barcode = ? AND uid = ?");
+		$stmt->bind_param('ss', $barcode, $uid);
+	}
+	$stmt->execute();
+	return $stmt->get_result()->fetch_assoc();
+}
+
 // Checks the Razorpay payment for the order user.php created in this session.
 // The caller must unset the order after booking so a payment buys one booking only.
 function verify_payment(string $keyId, string $keySecret): bool

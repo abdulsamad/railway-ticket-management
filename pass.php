@@ -3,21 +3,15 @@
 	require __DIR__ . '/phpqrcode/qrlib.php';
 
 	if (!file_exists('temp/')) {
-    mkdir('temp/', 0777, true);
+		mkdir('temp/', 0777, true);
 	}
 
 	$id = $_GET['id'] ?? '';
-	$id = is_string($id) ? $id : '';
-	$stmt = $conn->prepare('SELECT * FROM passgeneration WHERE barcode = ?');
-	$stmt->bind_param('s', $id);
-	$stmt->execute();
-	$result = $stmt->get_result();
+	$row = fetch_booking($conn, 'passgeneration', is_string($id) ? $id : '');
 
-
-	if($result->num_rows > 0){
-		$path = 'temp/';
-		$file = $path.$id.'.png';
-		QRcode::png($id, $file, 'L', 10, 2);
+	if ($row) {
+		$file = 'temp/' . $row['barcode'] . '.png';
+		QRcode::png($row['barcode'], $file, 'L', 10, 2);
 	}
 ?>
 
@@ -54,8 +48,7 @@
 				&nbsp;&nbsp;Back
 			</a>
 			<?php 
-				if($result-> num_rows > 0){	
-					while ($row = $result -> fetch_assoc()){
+				if ($row) {
 						?>
 						<h1 class="text-center my-3">Pass</h1>
 						<div class="jumbotron">
@@ -78,7 +71,6 @@
 							</div>
 						</div>
 			<?php
-					}
 				} else {
 					echo "<h2 class='text-center'>Sorry! Pass Not Found.</h2>";
 				}
