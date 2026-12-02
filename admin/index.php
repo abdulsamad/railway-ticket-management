@@ -11,6 +11,8 @@
 		if ($adminUid === null) {
 			$error = "Sorry! You've entered invalid credentials.";
 		} else {
+			// New session id on login prevents session fixation.
+			session_regenerate_id(true);
 			$_SESSION['admin_uid'] = $adminUid;
 			redirect('dashboard.php');
 		}

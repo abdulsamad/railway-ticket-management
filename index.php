@@ -11,6 +11,8 @@
 		if ($uid === null) {
 			$error = "Sorry! You've entered invalid credentials.";
 		} else {
+			// New session id on login prevents session fixation.
+			session_regenerate_id(true);
 			$_SESSION['uid'] = $uid;
 			redirect('user.php');
 		}

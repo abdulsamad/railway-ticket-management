@@ -15,6 +15,14 @@ try {
 	die('Database connection failed.');
 }
 
+session_set_cookie_params([
+	'lifetime' => 0,
+	'path' => '/',
+	'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+	'httponly' => true,
+	'samesite' => 'Lax',
+]);
+ini_set('session.use_strict_mode', '1');
 session_start();
 
 // Escapes a value for HTML output.
