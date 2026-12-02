@@ -16,5 +16,9 @@ const rzp1 = new Razorpay(Object.assign({}, options, {
 
 document.getElementById('rzp-pass-button').onclick = function (ev) {
 	ev.preventDefault();
-	rzp1.open();
+
+	// Opening checkout skips the browser's form validation, so validate before taking payment.
+	if (document.razorpaypassform.reportValidity()) {
+		rzp1.open();
+	}
 };
