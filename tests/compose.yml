@@ -1,0 +1,21 @@
+# Test settings layered on docker-compose.yml by tests/e2e.sh: fake Razorpay keys
+# and a local stand-in for the Razorpay API, so no real payment is ever made.
+services:
+  app:
+    environment:
+      RAZORPAY_KEY_ID: rzp_test_e2e
+      RAZORPAY_KEY_SECRET: e2e_signing_secret
+      RAZORPAY_API_BASE: http://razorpay:9000
+    volumes:
+      - ./tests/php-test.ini:/usr/local/etc/php/conf.d/zz-test.ini:ro
+    depends_on:
+      razorpay:
+        condition: service_started
+
+  razorpay:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ./tests/mock-razorpay.php:/srv/mock-razorpay.php:ro
+    command: ["php", "-S", "0.0.0.0:9000", "/srv/mock-razorpay.php"]
