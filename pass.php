@@ -58,9 +58,10 @@
 									<p class="lead"><b class="font-weight-bold">Source:</b> <?php echo e($row['source']) ?></p>
 									<p class="lead"><b class="font-weight-bold">Destination:</b> <?php echo e($row['destination']) ?></p>
 									<p class="lead"><b class="font-weight-bold">Class:</b> <?php echo $row['class'] == '1' ? 'First' : 'Second' ?></p>
-									<p class="lead"><b class="font-weight-bold">Type:</b> <?php echo $row['type'] == '1' ? 'Single' : 'Return' ?></p>
-									<p class="lead"><b class="font-weight-bold">Booking Time:</b> <?php echo e($row['booking_time']) ?></p>
-									<p class="lead"><b class="font-weight-bold">Boarding Time:</b> <?php echo e($row['boarding_time']) ?></p>
+									<p class="lead"><b class="font-weight-bold">Via:</b> <?php echo e($row['via']) ?></p>
+									<p class="lead"><b class="font-weight-bold">Duration:</b> <?php echo $row['duration'] == '1' ? 'Monthly' : 'Quarterly' ?></p>
+									<p class="lead"><b class="font-weight-bold">Valid From:</b> <?php echo e($row['valid_from']) ?></p>
+									<p class="lead"><b class="font-weight-bold">Valid Till:</b> <?php echo e($row['valid_to']) ?></p>
 								</div>
 								<div class="col-md-4 d-flex align-items-center justify-content-center">
 									<img src="<?php echo e($file) ?>" alt="Ticket QRCode">
