@@ -1,7 +1,6 @@
 <?php
 	require __DIR__ . '/includes/app.php';
 
-	$registered = false;
 	$error = '';
 	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$uid = trim(post_string('uid'));
@@ -11,19 +10,21 @@
 		if (!csrf_valid()) {
 			$error = 'Your session expired. Please try again.';
 		} elseif (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $uid)) {
-			$error = 'UID must be 3-50 characters: letters, numbers, dot, dash or underscore.';
+			$error = 'Choose a username of 3-50 characters: letters, numbers, dot, dash or underscore.';
 		} elseif (!preg_match('/^[0-9]{7,15}$/', $phone)) {
-			$error = 'Please enter a valid phone number.';
-		} elseif ($password === '') {
-			$error = 'Please enter a password.';
+			$error = 'Enter a phone number of 7 to 15 digits, without spaces.';
+		} elseif (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0")) {
+			// bcrypt reads only the first 72 bytes and rejects NUL characters.
+			$error = 'Choose a password of 8 to 72 characters.';
 		} else {
-			// Login accepts a uid or a phone, so neither value may match any existing uid or phone.
-			$stmt = $conn->prepare('SELECT 1 FROM users WHERE uid IN (?, ?) OR phone IN (?, ?)');
-			$stmt->bind_param('ssss', $uid, $phone, $uid, $phone);
-			$stmt->execute();
+			// Sign-in accepts a username or a phone, so neither value may match any existing username or phone.
+			$taken = $conn->execute_query('SELECT uid, phone FROM users WHERE uid IN (?, ?) OR phone IN (?, ?)', [$uid, $phone, $uid, $phone])->fetch_all(MYSQLI_ASSOC);
+			$usernameTaken = array_filter($taken, fn ($user) => in_array($uid, [$user['uid'], $user['phone']], true));
 
-			if ($stmt->get_result()->num_rows > 0) {
-				$error = 'Sorry! User with same UID or Phone already exists.';
+			if ($usernameTaken) {
+				$error = 'That username is taken. Choose a different one.';
+			} elseif ($taken) {
+				$error = 'That phone number is already registered. Sign in with it, or use a different number.';
 			} else {
 				$hash = password_hash($password, PASSWORD_DEFAULT);
 				$trnDate = date('Y-m-d H:i:s');
@@ -31,87 +32,59 @@
 				$stmt->bind_param('ssss', $uid, $hash, $phone, $trnDate);
 				try {
 					$stmt->execute();
-					$registered = true;
+					// Signed in straight away, with a new session id as at sign-in.
+					session_regenerate_id(true);
+					$_SESSION['uid'] = $uid;
+					redirect('user?welcome=1');
 				} catch (mysqli_sql_exception $e) {
 					error_log('Registration failed: ' . $e->getMessage());
-					$error = 'Sorry! Account creation failed.';
+					$error = "Your account couldn't be created. Please try again.";
 				}
 			}
 		}
 	}
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-	<meta charset="UTF-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<title>RailMumbai Registration</title>
-	<link rel="shortcut icon" href="assets/favicon.png">
-	<link rel="stylesheet" href="css/bootstrap.min.css">
-	<link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-	<div class="loader" id="loader">
-		<div class="spinner-border text-success" role="status">
-			<span class="sr-only">Loading...</span>
-		</div>
-	</div>
-
-	<div class="d-none" id="main">
-		<nav id="navbar" class="navbar navbar-expand-lg navbar-dark">
-			<div class="container">
-				<a class="navbar-brand" href="index.php">RailMumbai</a>
+<?php page_start('Create account'); ?>
+	<section class="auth">
+		<div class="container auth-grid">
+			<div class="auth-intro">
+				<?php echo signboard(CITY['tagline']) ?>
+				<p>One account keeps every journey ticket and season pass you book, with its QR code ready on your phone.</p>
 			</div>
-		</nav>
-
-		<div class="container my-2">
-			<h1>Register</h1>
-		</div>
-
-
-		<form action="register.php" method="POST">
-			<div class="container">
-				<?php echo csrf_field() ?>
-				<?php if ($registered) { ?>
-					<div class='alert alert-success' role='alert'>
-						You're successfully registered! Please <a href='index.php'>login</a> to continue.
-					</div>
-				<?php } elseif ($error !== '') { ?>
-					<div class='alert alert-danger' role='alert'><?php echo e($error) ?></div>
+			<div class="auth-card">
+				<h1>Create account</h1>
+				<p class="lede">It takes a few seconds.</p>
+				<?php if ($error !== '') { ?>
+				<div class="notice notice-error" role="alert"><?php echo icon('close') ?><span><?php echo e($error) ?></span></div>
 				<?php } ?>
-				<div class="input-group flex-nowrap my-4">
-					<div class="input-group-prepend">
-						<span class="input-group-text">🆔</span>
+				<form action="register" method="POST" class="stack">
+					<?php echo csrf_field() ?>
+					<div>
+						<div class="form-floating">
+							<input type="text" class="form-control" id="uid" name="uid" placeholder="Username" value="<?php echo e(post_string('uid')) ?>" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_.\-]{3,50}" maxlength="50" aria-describedby="uid-hint" required>
+							<label for="uid">Username</label>
+						</div>
+						<p class="field-hint" id="uid-hint">3-50 characters: letters, numbers, dot, dash or underscore.</p>
 					</div>
-					<input type="text" name="uid" class="form-control" placeholder="UID" required>
-				</div>
-				<div class="input-group flex-nowrap my-4">
-					<div class="input-group-prepend">
-						<span class="input-group-text">📱</span>
+					<div>
+						<div class="form-floating">
+							<input type="tel" class="form-control" id="phone" name="phone" placeholder="Phone number" value="<?php echo e(post_string('phone')) ?>" autocomplete="tel" inputmode="numeric" pattern="[0-9]{7,15}" maxlength="15" title="7 to 15 digits, without spaces or +" aria-describedby="phone-hint" required>
+							<label for="phone">Phone number</label>
+						</div>
+						<p class="field-hint" id="phone-hint">Digits only, without spaces or a + country code. You can sign in with it too.</p>
 					</div>
-					<input type="number" name="phone" class="form-control" placeholder="Phone" required>
-				</div>
-				<div class="input-group flex-nowrap my-4">
-					<div class="input-group-prepend">
-						<span class="input-group-text">🔒</span>
+					<div>
+						<div class="form-floating password-field">
+							<input type="password" class="form-control" id="password" name="password" placeholder="Password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="password-hint" required>
+							<label for="password">Password</label>
+							<button type="button" class="reveal" data-reveal="password" aria-pressed="false" aria-label="Show password"><?php echo icon('visibility') ?></button>
+						</div>
+						<p class="field-hint" id="password-hint">At least 8 characters.</p>
 					</div>
-					<input type="password" name="password" class="form-control" placeholder="Password" required>
-				</div>
-				<div class="mb-3">
-					<p class="text-muted">Already have an account. <a href="index.php">LogIn Now</a></p>
-				</div>
-				<button type="submit" class="btn btn-success">Submit</button>
+					<button type="submit" class="btn btn-go w-100"><?php echo icon('person_add') ?>Create account</button>
+				</form>
+				<p class="auth-switch">Already registered? <a href="./">Sign in</a></p>
 			</div>
-		</form>
-	</div>
-
-	<script src="js/jquery.min.js"></script>
-	<script src="js/bootstrap.min.js"></script>
-	<script src="js/main.js"></script>
-</body>
-
-</html>
+		</div>
+	</section>
+<?php page_end(); ?>

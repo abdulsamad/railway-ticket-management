@@ -2,7 +2,7 @@
 	require __DIR__ . '/includes/app.php';
 
 	if (isset($_SESSION['uid'])) {
-		redirect('user.php');
+		redirect('user');
 	}
 
 	$error = '';
@@ -12,78 +12,48 @@
 		} else {
 			$uid = authenticate($conn, 'users', trim(post_string('uidorPhone')), post_string('password'));
 			if ($uid === null) {
-				$error = "Sorry! You've entered invalid credentials.";
+				$error = "That username or phone number and password don't match. Check them and try again.";
 			} else {
 				// New session id on login prevents session fixation.
 				session_regenerate_id(true);
 				$_SESSION['uid'] = $uid;
-				redirect('user.php');
+				redirect('user');
 			}
 		}
 	}
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-	<meta charset="UTF-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<title>RailMumbai LogIn</title>
-	<link rel="shortcut icon" href="assets/favicon.png">
-	<link rel="stylesheet" href="css/bootstrap.min.css">
-	<link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-	<div class="loader" id="loader">
-		<div class="spinner-border text-success" role="status">
-			<span class="sr-only">Loading...</span>
-		</div>
-	</div>
-
-	<div class="d-none" id="main">
-		<nav id="navbar" class="navbar navbar-expand-lg navbar-dark">
-			<div class="container">
-				<a class="navbar-brand" href="index.php">RailMumbai</a>
+<?php page_start('Sign in'); ?>
+	<section class="auth">
+		<div class="container auth-grid">
+			<div class="auth-intro">
+				<?php echo signboard(CITY['tagline']) ?>
+				<p>Book a journey ticket or a season pass before you reach the station, then show its QR code to the ticket checker.</p>
 			</div>
-		</nav>
-
-		<div class="container my-2">
-			<h1>LogIn</h1>
-		</div>
-
-		<form action="index.php" method="POST">
-			<div class="container">
-				<?php echo csrf_field() ?>
-				<?php if ($error !== '') { ?>
-					<div class='alert alert-danger' role='alert'><?php echo e($error) ?></div>
+			<div class="auth-card">
+				<h1>Sign in</h1>
+				<p class="lede">Use your username or phone number.</p>
+				<?php if ($error === '' && isset($_GET['signed-out'])) { ?>
+				<div class="notice notice-success" role="status"><?php echo icon('check') ?><span>You've signed out.</span></div>
 				<?php } ?>
-				<div class="input-group flex-nowrap my-4">
-					<div class="input-group-prepend">
-						<span class="input-group-text">🆔</span>
+				<?php if ($error !== '') { ?>
+				<div class="notice notice-error" role="alert"><?php echo icon('close') ?><span><?php echo e($error) ?></span></div>
+				<?php } ?>
+				<form action="./" method="POST" class="stack">
+					<?php echo csrf_field() ?>
+					<div class="form-floating">
+						<input type="text" class="form-control" id="login" name="uidorPhone" placeholder="Username or phone" value="<?php echo e(post_string('uidorPhone')) ?>" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+						<label for="login">Username or phone</label>
 					</div>
-					<input type="text" name="uidorPhone" class="form-control" placeholder="UID or Phone" required>
-				</div>
-				<div class="input-group flex-nowrap my-4">
-					<div class="input-group-prepend">
-						<span class="input-group-text">🔒</span>
+					<div class="form-floating password-field">
+						<input type="password" class="form-control" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
+						<label for="password">Password</label>
+						<button type="button" class="reveal" data-reveal="password" aria-pressed="false" aria-label="Show password"><?php echo icon('visibility') ?></button>
 					</div>
-					<input type="password" name="password" class="form-control" placeholder="Password" required>
-				</div>
-				<div class="mb-3">
-					<p class="text-muted">Don't have a account yet. <a href="register.php">Register
-							Now</a></p>
-				</div>
-				<button type="submit" class="btn btn-success">Submit</button>
+					<button type="submit" class="btn btn-go w-100"><?php echo icon('login') ?>Sign in</button>
+				</form>
+				<p class="auth-switch">New to <?php echo e(CITY['name']) ?>? <a href="register">Create an account</a></p>
+				<p class="auth-switch">Have a ticket number? <a href="check">Check a ticket</a></p>
 			</div>
-		</form>
-	</div>
-
-	<script src="js/jquery.min.js"></script>
-	<script src="js/bootstrap.min.js"></script>
-	<script src="js/main.js"></script>
-</body>
-
-</html>
+		</div>
+	</section>
+<?php page_end(); ?>

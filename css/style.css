@@ -1,63 +1,2243 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+/*
+ * RailMumbai
+ * Station-board yellow, night navy and printed-ticket paper on Material
+ * surfaces, with tactile controls. Built on Bootstrap 5.
+ */
 
-html {
-  scroll-behavior: smooth;
+:root {
+	color-scheme: light;
+
+	--night: #0f1a33;
+	--night-2: #1c2b52;
+	--board: #f4c430;
+	--board-dark: #c99a12;
+	--ink: #1f2430;
+	--muted: #5b6474;
+	--concourse: #e9edf3;
+	--surface: #ffffff;
+	--surface-sunk: #f1f3f7;
+	--paper: #fffdf6;
+	--line: #d3d9e3;
+	--go: #2e7d32;
+	--go-dark: #1f5f24;
+	--stop: #c62828;
+
+	--font-body: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-sign: "Roboto Condensed", Roboto, "Arial Narrow", sans-serif;
+	--font-print: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+	--font-devanagari: "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", var(--font-body);
+
+	/* Material elevation levels, tinted with the navy instead of plain black. */
+	--elev-1: 0 1px 2px rgb(15 26 51 / 0.14), 0 1px 3px 1px rgb(15 26 51 / 0.06);
+	--elev-2: 0 1px 2px rgb(15 26 51 / 0.14), 0 2px 8px 2px rgb(15 26 51 / 0.08);
+	--elev-3: 0 2px 4px rgb(15 26 51 / 0.12), 0 6px 14px 3px rgb(15 26 51 / 0.1);
+	--elev-5: 0 4px 8px rgb(15 26 51 / 0.14), 0 16px 36px 6px rgb(15 26 51 / 0.16);
+
+	--bs-body-font-family: var(--font-body);
+	--bs-body-color: var(--ink);
+	--bs-body-bg: var(--concourse);
+	--bs-border-color: var(--line);
+	--bs-link-color-rgb: 15, 26, 51;
+	--bs-link-hover-color-rgb: 28, 43, 82;
 }
 
 body {
-  font-family: Roboto;
-  position: relative;
-  background: linear-gradient(
-    to right,
-    #ffffff,
-    #fffbf0
-  ); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	accent-color: var(--go);
+	-webkit-font-smoothing: antialiased;
 }
 
-.loader {
-  height: 100vh;
-  width: 100vw;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+main {
+	flex: 1 0 auto;
 }
 
-.navbar.navbar-dark {
-  background-color: #000916;
+main:focus {
+	outline: none;
 }
 
-.banner-area {
-  height: 800px;
-  width: 100%;
-  background: url('../assets/hero.jpg') center center / cover no-repeat;
+a {
+	text-underline-offset: 0.2em;
 }
 
-.banner-area .overlay {
-  height: 100%;
-  width: 100%;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 3px solid var(--night);
+	outline-offset: 2px;
 }
 
-.banner-area .banner-content,
-.banner-area .container {
-  height: 100%;
-  width: 100%;
-  z-index: 10;
+/* Bootstrap takes the outline off buttons and nav links; keyboard users need it. */
+.btn:focus-visible,
+.nav-link:focus-visible,
+.navbar-toggler:focus-visible {
+	outline: 3px solid var(--night);
+	outline-offset: 2px;
 }
 
-.convert-area {
-  margin-top: -200px;
-  z-index: 10;
+.nav-link:focus-visible,
+.navbar-toggler:focus-visible {
+	box-shadow: none;
 }
 
-.convert-wrap {
-  background-color: #000916;
+.icon {
+	width: 1.25em;
+	height: 1.25em;
+	flex: none;
+	fill: currentColor;
 }
 
-.table td {
-  vertical-align: middle;
+.skip-link {
+	position: absolute;
+	top: -4rem;
+	left: 1rem;
+	z-index: 1100;
+	padding: 0.6rem 1rem;
+	border-radius: 0 0 10px 10px;
+	background: var(--board);
+	color: var(--ink);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.skip-link:focus {
+	top: 0;
+}
+
+/* App bar ---------------------------------------------------------------- */
+
+.app-bar {
+	position: sticky;
+	top: 0;
+	z-index: 1030;
+	background: linear-gradient(180deg, var(--night-2), var(--night));
+	box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06), var(--elev-2);
+}
+
+/* .navbar's own padding would override the container gutter. */
+.app-bar .navbar {
+	padding: 0.6rem 1rem;
+}
+
+.app-bar :focus-visible {
+	outline-color: var(--board);
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.65rem;
+	color: #fff;
+	font-family: var(--font-sign);
+	font-size: 1.4rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.brand:hover {
+	color: #fff;
+}
+
+.brand-mark {
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 8px;
+	background: linear-gradient(180deg, #ffd96a, var(--board) 55%, var(--board-dark));
+	color: var(--ink);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.brand-mark .icon {
+	width: 1.35rem;
+	height: 1.35rem;
+}
+
+.app-bar .nav-link {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.55rem 0.95rem;
+	border-radius: 999px;
+	color: rgb(255 255 255 / 0.84);
+	font-weight: 500;
+}
+
+.app-bar .nav-link:hover {
+	color: #fff;
+	background: rgb(255 255 255 / 0.09);
+}
+
+.app-bar .nav-link[aria-current="page"] {
+	color: var(--ink);
+	background: var(--board);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -2px 0 rgb(0 0 0 / 0.15);
+}
+
+.app-bar .navbar-nav {
+	gap: 0.25rem;
+}
+
+/* Sign out is a button in a small form (a POST), styled like the links. */
+.app-bar .nav-item form {
+	margin: 0;
+}
+
+.app-bar button.nav-link {
+	width: 100%;
+}
+
+.navbar-toggler {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	color: #fff;
+}
+
+.navbar-toggler .icon {
+	grid-area: 1 / 1;
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+/* The menu button shows a close icon while the menu is open. */
+.navbar-toggler[aria-expanded="true"] .toggler-open,
+.navbar-toggler:not([aria-expanded="true"]) .toggler-close {
+	visibility: hidden;
+}
+
+@media (max-width: 767.98px) {
+	.app-bar .navbar-nav {
+		padding-block: 0.75rem 0.5rem;
+	}
+
+	.app-bar .nav-link {
+		border-radius: 12px;
+		padding-block: 0.75rem;
+	}
+}
+
+.site-footer {
+	padding-block: 2rem;
+	color: var(--muted);
+	font-size: 0.875rem;
+	text-align: center;
+}
+
+/* Station signboard ---------------------------------------------------------- */
+
+.signboard {
+	--bolt: radial-gradient(circle at 40% 40%, #fbfbfb 0 1px, #a3a3a3 2px, #555 4px, transparent 4.5px);
+	position: relative;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 1.1rem clamp(1.75rem, 5vw, 3rem) 1.2rem;
+	border: 3px solid #1d1b16;
+	border-radius: 10px;
+	background: linear-gradient(180deg, #ffd864 0%, var(--board) 38%, #e8b11c 100%);
+	color: #1d1b16;
+	text-align: center;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.55),
+		inset 0 -3px 0 rgb(0 0 0 / 0.14),
+		0 3px 0 #7c5f05,
+		0 18px 40px rgb(0 0 0 / 0.35);
+}
+
+/* Four mounting bolts. */
+.signboard::before,
+.signboard::after {
+	content: "";
+	position: absolute;
+	right: 8px;
+	left: 8px;
+	height: 10px;
+	background: var(--bolt) left / 10px 10px no-repeat, var(--bolt) right / 10px 10px no-repeat;
+}
+
+.signboard::before {
+	top: 7px;
+}
+
+.signboard::after {
+	bottom: 7px;
+}
+
+.signboard-local {
+	font-family: var(--font-devanagari);
+	font-size: clamp(1rem, 2.4vw, 1.3rem);
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.signboard-name {
+	font-family: var(--font-sign);
+	font-size: clamp(2.4rem, 7vw, 4rem);
+	font-weight: 700;
+	line-height: 1;
+}
+
+.signboard-caption {
+	margin-top: 0.65rem;
+	padding-top: 0.5rem;
+	border-top: 2px solid #1d1b16;
+	font-size: clamp(0.875rem, 1.8vw, 1rem);
+	font-weight: 500;
+}
+
+/* Surfaces, headings and notices ------------------------------------------- */
+
+.page {
+	padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+.page-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.page-title {
+	margin: 0;
+	color: var(--night);
+	font-family: var(--font-sign);
+	font-size: clamp(1.9rem, 4vw, 2.6rem);
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.page-lede {
+	margin: 0.35rem 0 0;
+	color: var(--muted);
+}
+
+.back-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: 1.25rem;
+	color: var(--night);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.back-link:hover {
+	text-decoration: underline;
+}
+
+.surface {
+	border-radius: 18px;
+	background: var(--surface);
+	box-shadow: var(--elev-2);
+}
+
+.notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6rem;
+	margin-bottom: 1.25rem;
+	padding: 0.85rem 1rem;
+	border-radius: 12px;
+	font-weight: 500;
+}
+
+.notice .icon {
+	margin-top: 0.1rem;
+}
+
+.notice-error {
+	background: #fdecec;
+	color: #8e1c1c;
+	box-shadow: inset 4px 0 0 var(--stop);
+}
+
+.notice-success {
+	background: #e8f4ea;
+	color: #1b5e20;
+	box-shadow: inset 4px 0 0 var(--go);
+}
+
+.notice a {
+	color: inherit;
+	font-weight: 700;
+}
+
+/* Buttons ------------------------------------------------------------------- */
+
+.btn {
+	--bs-btn-font-weight: 500;
+	--bs-btn-border-radius: 12px;
+	--bs-btn-padding-x: 1.25rem;
+	--bs-btn-padding-y: 0.7rem;
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 48px;
+	overflow: hidden;
+	transition: box-shadow 150ms ease-out, filter 150ms ease-out, translate 100ms ease-out;
+}
+
+/* Raised green push button: lit top edge, shaded bottom edge, presses in. */
+.btn-go {
+	--btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.2), var(--elev-2);
+	--bs-btn-color: #fff;
+	--bs-btn-hover-color: #fff;
+	--bs-btn-active-color: #fff;
+	--bs-btn-border-color: var(--go-dark);
+	--bs-btn-hover-border-color: var(--go-dark);
+	--bs-btn-active-border-color: var(--go-dark);
+	background: linear-gradient(180deg, #3f9c45 0%, var(--go) 50%, #286d2c 100%);
+	font-size: 1.0625rem;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.22);
+	box-shadow: var(--btn-shadow);
+}
+
+.btn-go:hover {
+	filter: brightness(1.07);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.2), var(--elev-3);
+}
+
+.btn-go:active,
+.btn-go:first-child:active {
+	translate: 0 1px;
+	filter: brightness(0.95);
+	background: linear-gradient(180deg, #2a722e, var(--go));
+	box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.32);
+}
+
+.btn-go:focus-visible {
+	box-shadow: var(--btn-shadow);
+}
+
+.btn-quiet {
+	--btn-shadow: inset 0 1px 0 #fff, var(--elev-1);
+	--bs-btn-color: var(--night);
+	--bs-btn-hover-color: var(--night);
+	--bs-btn-active-color: var(--night);
+	--bs-btn-border-color: var(--line);
+	--bs-btn-hover-border-color: #c3cad6;
+	--bs-btn-active-border-color: #c3cad6;
+	background: linear-gradient(180deg, #fff, #f3f5f9);
+	box-shadow: var(--btn-shadow);
+}
+
+.btn-quiet:hover {
+	box-shadow: inset 0 1px 0 #fff, var(--elev-2);
+}
+
+.btn-quiet:active,
+.btn-quiet:first-child:active {
+	translate: 0 1px;
+	background: #eef1f6;
+	box-shadow: inset 0 2px 4px rgb(15 26 51 / 0.16);
+}
+
+.btn-quiet:focus-visible {
+	box-shadow: var(--btn-shadow);
+}
+
+/* Material press ripple, added by main.js. */
+.ripple {
+	position: absolute;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0.3;
+	pointer-events: none;
+	transform: scale(0);
+	animation: ripple 550ms ease-out forwards;
+}
+
+@keyframes ripple {
+	to {
+		opacity: 0;
+		transform: scale(1);
+	}
+}
+
+/* Form fields: Material filled fields with a slight inset. ------------------ */
+
+.stack {
+	display: grid;
+	gap: 1rem;
+}
+
+.form-floating > .form-control,
+.form-floating > .form-select {
+	height: 3.6rem;
+	min-height: 3.6rem;
+	border: 0;
+	border-radius: 12px 12px 4px 4px;
+	background-color: var(--surface-sunk);
+	color: var(--ink);
+	box-shadow: inset 0 1px 2px rgb(15 26 51 / 0.12), inset 0 -1px 0 #8f98a8;
+	transition: box-shadow 150ms ease-out, background-color 150ms ease-out;
+}
+
+.form-floating > .form-control:hover,
+.form-floating > .form-select:hover {
+	background-color: #e9ecf2;
+}
+
+.form-floating > .form-control:focus,
+.form-floating > .form-select:focus {
+	outline: none;
+	background-color: #edf0f6;
+	box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.form-floating > .form-control:user-invalid,
+.form-floating > .form-select:user-invalid,
+.form-floating > .form-control[aria-invalid="true"] {
+	box-shadow: inset 0 0 0 2px var(--stop);
+}
+
+.form-floating > label {
+	padding-inline: 0.95rem;
+	color: var(--muted);
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-select:focus ~ label {
+	color: var(--night);
+}
+
+.form-floating > .form-control:focus ~ label::after,
+.form-floating > .form-control:not(:placeholder-shown) ~ label::after,
+.form-floating > .form-select ~ label::after {
+	background-color: transparent;
+}
+
+/* Dropdown pickers (js/picker.js): Bootstrap dropdowns standing in for selects. */
+
+.picker-toggle {
+	text-align: start;
+	cursor: pointer;
+}
+
+.picker-value {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.picker-toggle.is-placeholder .picker-value {
+	color: var(--muted);
+}
+
+.form-floating > .picker-toggle.show {
+	background-color: #edf0f6;
+	box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.form-floating > .picker-toggle.picker-invalid {
+	box-shadow: inset 0 0 0 2px var(--stop);
+}
+
+.picker-error {
+	margin: 0.35rem 0.25rem 0;
+	color: var(--stop);
+	font-size: 0.8125rem;
+}
+
+.picker-menu {
+	--bs-dropdown-padding-x: 0.375rem;
+	--bs-dropdown-padding-y: 0.375rem;
+	--bs-dropdown-border-width: 0;
+	--bs-dropdown-border-radius: 12px;
+	--bs-dropdown-bg: var(--surface);
+	--bs-dropdown-link-color: var(--ink);
+	--bs-dropdown-link-hover-color: var(--ink);
+	--bs-dropdown-link-hover-bg: var(--surface-sunk);
+	--bs-dropdown-link-active-color: var(--night);
+	--bs-dropdown-link-active-bg: #fdf3cf;
+	--bs-dropdown-link-disabled-color: #a3aab6;
+	--bs-dropdown-item-padding-x: 0.75rem;
+	--bs-dropdown-item-padding-y: 0.65rem;
+	max-width: calc(100vw - 2rem);
+	box-shadow: var(--elev-5);
+}
+
+.picker-search {
+	height: 2.75rem;
+	margin-bottom: 0.375rem;
+	border: 0;
+	border-radius: 8px;
+	background-color: var(--surface-sunk);
+	box-shadow: inset 0 1px 2px rgb(15 26 51 / 0.12);
+}
+
+.picker-search:focus {
+	background-color: #edf0f6;
+	box-shadow: inset 0 0 0 2px var(--night);
+}
+
+/* Lists with a search box keep their height while filtering, so the menu
+   doesn't jump from above the field to below it mid-typing. */
+.picker-search ~ .picker-list {
+	height: min(18rem, 45vh);
+}
+
+.picker-list {
+	position: relative;
+	max-height: min(18rem, 45vh);
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	list-style: none;
+}
+
+.picker-list .dropdown-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	border-radius: 8px;
+}
+
+.picker-list .dropdown-item:focus-visible {
+	outline: 2px solid var(--night);
+	outline-offset: -2px;
+}
+
+.picker-list .dropdown-item[aria-selected="true"] {
+	background-color: #fdf3cf;
+	font-weight: 500;
+}
+
+.picker-list .dropdown-item[aria-selected="true"]::after {
+	content: "";
+	flex: none;
+	width: 1.125rem;
+	height: 1.125rem;
+	background-color: var(--night);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.picker-empty {
+	margin: 0;
+	padding: 0.75rem;
+	color: var(--muted);
+}
+
+.field-hint {
+	margin: 0.35rem 0.25rem 0;
+	color: var(--muted);
+	font-size: 0.8125rem;
+}
+
+.password-field > .form-control {
+	padding-right: 3.5rem;
+}
+
+.reveal {
+	position: absolute;
+	top: 50%;
+	right: 0.5rem;
+	z-index: 5;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--muted);
+	translate: 0 -50%;
+}
+
+.reveal:hover {
+	background: rgb(15 26 51 / 0.07);
+}
+
+.reveal[aria-pressed="true"] {
+	color: var(--night);
+}
+
+/* Segmented choice: a recessed track with a raised tile for the selection. */
+.choice {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.choice legend {
+	float: none;
+	margin-bottom: 0.4rem;
+	color: var(--muted);
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+.segmented {
+	display: flex;
+	gap: 4px;
+	padding: 4px;
+	border-radius: 14px;
+	background: var(--surface-sunk);
+	box-shadow: inset 0 1px 3px rgb(15 26 51 / 0.18), inset 0 -1px 0 rgb(255 255 255 / 0.9);
+}
+
+.segmented .btn {
+	flex: 1;
+	min-height: 44px;
+	--bs-btn-padding-x: 0.5rem;
+	--bs-btn-padding-y: 0.5rem;
+	--bs-btn-border-width: 0;
+	--bs-btn-border-radius: 10px;
+	--bs-btn-color: var(--muted);
+	--bs-btn-hover-color: var(--ink);
+	--bs-btn-active-color: var(--night);
+	--bs-btn-active-bg: var(--surface);
+}
+
+/* The choice in signboard yellow, so it stands out from the track at a glance. */
+.segmented .btn-check:checked + .btn {
+	background: linear-gradient(180deg, #ffd65a, var(--board));
+	color: var(--ink);
+	font-weight: 500;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(0 0 0 / 0.12), var(--elev-1);
+}
+
+.segmented .btn-check:focus-visible + .btn {
+	outline: 3px solid var(--night);
+	outline-offset: 1px;
+	box-shadow: none;
+}
+
+/* Booking ---------------------------------------------------------------------- */
+
+.hero {
+	position: relative;
+	padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(6.5rem, 12vw, 9rem);
+	background:
+		linear-gradient(180deg, rgb(15 26 51 / 0.5), rgb(15 26 51 / 0.92)),
+		url("../assets/hero.jpg") center 35% / cover no-repeat;
+	color: #fff;
+	text-align: center;
+}
+
+.hero-lede {
+	max-width: 34rem;
+	margin: 1.5rem auto 0;
+	color: rgb(255 255 255 / 0.9);
+	font-size: clamp(1rem, 2vw, 1.15rem);
+	text-wrap: balance;
+}
+
+/* On phones the form matters more than the welcome line. */
+@media (max-width: 575.98px) {
+	.hero-lede {
+		display: none;
+	}
+
+	.hero {
+		padding-top: 1.75rem;
+	}
+}
+
+.booking {
+	position: relative;
+	z-index: 2;
+	margin-top: clamp(-6rem, -10vw, -4.5rem);
+	scroll-margin-top: 5rem;
+}
+
+.booking-card {
+	max-width: 60rem;
+	margin-inline: auto;
+	overflow: hidden;
+	border-radius: 20px;
+	background: var(--surface);
+	box-shadow: var(--elev-5);
+}
+
+.booking-form {
+	padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+/* Material tabs with an underline indicator. */
+.tabs {
+	display: flex;
+	flex-wrap: nowrap;
+	border-bottom: 1px solid var(--line);
+}
+
+.tabs .nav-link {
+	position: relative;
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 1.05rem 0.75rem;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--muted);
+	font-weight: 500;
+}
+
+.tabs .nav-link::after {
+	content: "";
+	position: absolute;
+	right: 20%;
+	bottom: 0;
+	left: 20%;
+	height: 3px;
+	border-radius: 3px 3px 0 0;
+	background: var(--night);
+	transform: scaleX(0);
+	transition: transform 200ms ease-out;
+}
+
+.tabs .nav-link:hover {
+	background: var(--surface-sunk);
+	color: var(--ink);
+}
+
+.tabs .nav-link.active {
+	color: var(--night);
+}
+
+.tabs .nav-link.active::after {
+	transform: scaleX(1);
+}
+
+@media (max-width: 575.98px) {
+	.tabs .nav-link {
+		padding-inline: 0.5rem;
+		white-space: nowrap;
+	}
+
+	.tabs .nav-link > .icon {
+		display: none;
+	}
+}
+
+.count {
+	min-width: 1.6rem;
+	padding: 0.1rem 0.45rem;
+	border-radius: 999px;
+	background: var(--surface-sunk);
+	color: var(--muted);
+	font-size: 0.8125rem;
+	box-shadow: inset 0 1px 2px rgb(15 26 51 / 0.12);
+}
+
+.nav-link.active .count {
+	background: var(--night);
+	color: #fff;
+	box-shadow: none;
+}
+
+.route {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.swap {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	background: linear-gradient(180deg, #fff, #f1f3f7);
+	color: var(--night);
+	box-shadow: inset 0 1px 0 #fff, var(--elev-2);
+	transition: box-shadow 150ms ease-out, translate 100ms ease-out;
+}
+
+.swap:hover {
+	box-shadow: inset 0 1px 0 #fff, var(--elev-3);
+}
+
+.swap:active {
+	translate: 0 1px;
+	box-shadow: inset 0 2px 4px rgb(15 26 51 / 0.2);
+}
+
+@media (max-width: 575.98px) {
+	.route {
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+
+	.swap {
+		justify-self: center;
+		rotate: 90deg;
+	}
+}
+
+.booking-pay {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-top: 1.5rem;
+	padding-top: 1.25rem;
+	border-top: 1px dashed var(--line);
+}
+
+.fare {
+	display: grid;
+	gap: 0.1rem;
+	margin: 0;
+	color: var(--muted);
+}
+
+.fare-amount {
+	color: var(--ink);
+	font-family: var(--font-sign);
+	font-size: 1.9rem;
+	font-weight: 700;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.fare-amount.is-empty {
+	color: var(--muted);
+	font-family: var(--font-body);
+	font-size: 1.0625rem;
+	font-weight: 500;
+	line-height: 1.6;
+}
+
+.fare-note {
+	font-size: 0.875rem;
+}
+
+.fare-note.is-error {
+	color: var(--stop);
+}
+
+.pay-error {
+	flex-basis: 100%;
+	margin: 0;
+}
+
+@media (max-width: 575.98px) {
+	.booking-pay .btn {
+		width: 100%;
+	}
+}
+
+.features {
+	padding-block: clamp(2.5rem, 6vw, 4rem) 0.5rem;
+}
+
+.features h2 {
+	margin-bottom: 1.5rem;
+	color: var(--night);
+	font-family: var(--font-sign);
+	font-size: clamp(1.5rem, 3vw, 2rem);
+	font-weight: 700;
+}
+
+.feature {
+	display: flex;
+	align-items: flex-start;
+	gap: 1rem;
+}
+
+.feature-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 3rem;
+	height: 3rem;
+	border-radius: 14px;
+	background: var(--surface);
+	color: var(--night);
+	box-shadow: inset 0 1px 0 #fff, var(--elev-2);
+}
+
+.feature h3 {
+	margin: 0.2rem 0 0.3rem;
+	font-size: 1.0625rem;
+	font-weight: 700;
+}
+
+.feature p {
+	margin: 0;
+	color: var(--muted);
+}
+
+/* Sign-in pages --------------------------------------------------------------- */
+
+.auth {
+	display: grid;
+	align-items: center;
+	min-height: calc(100dvh - 4rem);
+	padding-block: clamp(1.5rem, 5vw, 3rem);
+	background:
+		linear-gradient(110deg, rgb(15 26 51 / 0.94) 0%, rgb(15 26 51 / 0.72) 50%, rgb(15 26 51 / 0.4) 100%),
+		url("../assets/hero.jpg") center / cover no-repeat;
+}
+
+.auth-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+	align-items: center;
+	gap: clamp(2rem, 6vw, 5rem);
+}
+
+.auth-intro {
+	color: #fff;
+}
+
+.auth-intro p {
+	max-width: 29rem;
+	margin-top: 1.75rem;
+	color: rgb(255 255 255 / 0.88);
+	font-size: 1.125rem;
+}
+
+.auth-card {
+	padding: clamp(1.5rem, 4vw, 2.25rem);
+	border-radius: 20px;
+	background: var(--surface);
+	box-shadow: var(--elev-5);
+}
+
+.auth-card h1 {
+	margin-bottom: 0.25rem;
+	color: var(--night);
+	font-family: var(--font-sign);
+	font-size: 2rem;
+	font-weight: 700;
+}
+
+.auth-card .lede {
+	margin-bottom: 1.5rem;
+	color: var(--muted);
+}
+
+.auth-switch {
+	margin: 1.25rem 0 0;
+	color: var(--muted);
+	text-align: center;
+}
+
+.auth-switch a {
+	font-weight: 500;
+}
+
+@media (max-width: 767.98px) {
+	.auth {
+		align-items: start;
+	}
+
+	.auth-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+	}
+
+	.auth-intro {
+		text-align: center;
+	}
+
+	.auth-intro p {
+		display: none;
+	}
+}
+
+/* Printed journey ticket ----------------------------------------------------- */
+
+.ticket {
+	--notch: 14px;
+	--perforation: #cfc8b6;
+	position: relative;
+	/* The punched notches stay inside the ticket's edge, so nothing pokes out
+	   past a phone screen. */
+	overflow: clip;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 15rem;
+	max-width: 54rem;
+	margin-inline: auto;
+	border-radius: 16px;
+	background-color: var(--paper);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	box-shadow: 0 1px 1px rgb(15 26 51 / 0.08), 0 3px 3px rgb(15 26 51 / 0.05), 0 18px 34px -8px rgb(15 26 51 / 0.3);
+}
+
+.ticket-main {
+	min-width: 0;
+	padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.ticket-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin-bottom: 1.4rem;
+	padding-bottom: 0.9rem;
+	border-bottom: 2px solid var(--night);
+}
+
+.ticket-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	color: var(--night);
+	font-family: var(--font-sign);
+	font-size: 1.3rem;
+	font-weight: 700;
+}
+
+.ticket-kind {
+	color: var(--muted);
+	font-weight: 500;
+}
+
+.ticket-route {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: end;
+	gap: 1rem;
+	margin-bottom: 1.6rem;
+}
+
+.ticket-route > .icon {
+	width: 2rem;
+	height: 2rem;
+	margin-bottom: 0.3rem;
+	color: var(--muted);
+}
+
+.ticket-route .station:last-child {
+	text-align: right;
+}
+
+.station-label {
+	display: block;
+	color: var(--muted);
+	font-size: 0.8125rem;
+}
+
+.station-name {
+	display: block;
+	color: var(--ink);
+	font-family: var(--font-sign);
+	font-size: clamp(1.5rem, 4.5vw, 2.3rem);
+	font-weight: 700;
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+}
+
+.facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+	gap: 1rem 1.5rem;
+	margin: 0;
+}
+
+.facts dt {
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 400;
+}
+
+.facts dd {
+	margin: 0;
+	font-weight: 500;
+}
+
+.ticket-stub {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	padding: 1.5rem 1.25rem;
+	border-left: 2px dashed var(--perforation);
+}
+
+/* Punched notches where the stub tears off. */
+.ticket-stub::before,
+.ticket-stub::after {
+	content: "";
+	position: absolute;
+	left: calc(var(--notch) * -1 - 1px);
+	width: calc(var(--notch) * 2);
+	height: calc(var(--notch) * 2);
+	border-radius: 50%;
+	background: var(--concourse);
+	box-shadow: inset 0 2px 3px rgb(15 26 51 / 0.18);
+}
+
+.ticket-stub::before {
+	top: calc(var(--notch) * -1);
+}
+
+.ticket-stub::after {
+	bottom: calc(var(--notch) * -1);
+}
+
+.qr {
+	width: 10rem;
+	height: 10rem;
+	padding: 0.35rem;
+	border-radius: 8px;
+	background: #fff;
+	image-rendering: pixelated;
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.ticket-number {
+	margin: 0;
+	color: var(--ink);
+	font-family: var(--font-print);
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.03em;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.ticket-actions,
+.result-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem;
+	margin-top: 1.75rem;
+}
+
+@media (max-width: 719.98px) {
+	.ticket {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ticket-stub {
+		border-top: 2px dashed var(--perforation);
+		border-left: 0;
+	}
+
+	.ticket-stub::before,
+	.ticket-stub::after {
+		top: calc(var(--notch) * -1 - 1px);
+		bottom: auto;
+	}
+
+	.ticket-stub::before {
+		left: calc(var(--notch) * -1);
+	}
+
+	.ticket-stub::after {
+		right: calc(var(--notch) * -1);
+		left: auto;
+	}
+}
+
+/* Laminated season pass ----------------------------------------------------- */
+
+.pass-card {
+	position: relative;
+	max-width: 38rem;
+	margin-inline: auto;
+	overflow: hidden;
+	border-radius: 22px;
+	background: linear-gradient(135deg, var(--night-2), var(--night) 65%);
+	color: #fff;
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), var(--elev-5);
+}
+
+/* Light catching the lamination. */
+.pass-card::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(115deg, transparent 28%, rgb(255 255 255 / 0.13) 40%, transparent 52%);
+	pointer-events: none;
+}
+
+.pass-band {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.8rem 1.5rem;
+	background: linear-gradient(180deg, #ffd864, var(--board));
+	color: #1d1b16;
+	font-family: var(--font-sign);
+	font-size: 1.2rem;
+	font-weight: 700;
+}
+
+.pass-band span {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+.pass-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: start;
+	gap: 1.5rem;
+	padding: 1.5rem;
+}
+
+.pass-card .station-label,
+.pass-card .facts dt {
+	color: rgb(255 255 255 / 0.68);
+}
+
+.pass-card .station-name {
+	color: #fff;
+}
+
+.pass-card .ticket-route > .icon {
+	color: var(--board);
+}
+
+.pass-card .ticket-number {
+	color: #fff;
+	text-align: left;
+}
+
+.pass-card .qr {
+	width: 8rem;
+	height: 8rem;
+}
+
+.pass-validity {
+	padding: 0 1.5rem 1.5rem;
+}
+
+.validity-dates {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+	margin-bottom: 0.6rem;
+	color: rgb(255 255 255 / 0.75);
+	font-size: 0.9375rem;
+}
+
+.validity-dates strong {
+	color: #fff;
+	font-weight: 500;
+}
+
+.validity-bar {
+	height: 8px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.14);
+	box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.validity-bar span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: linear-gradient(90deg, var(--board), #ffe18f);
+}
+
+.validity-left {
+	margin: 0.6rem 0 0;
+	font-weight: 500;
+}
+
+@media (max-width: 575.98px) {
+	.pass-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Booking result: ticket printing from a vending machine slot, or a red signal. */
+
+.result {
+	max-width: 36rem;
+	margin-inline: auto;
+	text-align: center;
+}
+
+.result h1 {
+	margin: 0 0 0.5rem;
+	color: var(--night);
+	font-family: var(--font-sign);
+	font-size: clamp(1.9rem, 4vw, 2.4rem);
+	font-weight: 700;
+}
+
+.result-lede {
+	margin: 0 auto;
+	max-width: 30rem;
+	color: var(--muted);
+	overflow-wrap: anywhere;
+}
+
+.atvm {
+	position: relative;
+	z-index: 1;
+	width: min(20rem, 100%);
+	margin: 0 auto;
+	padding: 1rem 1.25rem 0.7rem;
+	border-radius: 18px 18px 8px 8px;
+	background: linear-gradient(180deg, #dfe4eb, #b9c1cd);
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.75), inset 0 -2px 0 rgb(0 0 0 / 0.12), var(--elev-3);
+}
+
+.atvm-screen {
+	margin-bottom: 1rem;
+	padding: 0.6rem;
+	border-radius: 8px;
+	background: linear-gradient(180deg, #0d2a1a, #12391f);
+	color: #8ff0a8;
+	font-family: var(--font-print);
+	font-size: 0.8125rem;
+	box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.6);
+}
+
+.atvm-slot {
+	height: 14px;
+	border-radius: 7px;
+	background: #1b2029;
+	box-shadow: inset 0 3px 4px rgb(0 0 0 / 0.75), 0 1px 0 rgb(255 255 255 / 0.65);
+}
+
+/* Clips the ticket while it slides out; the padding leaves room for its shadow. */
+.atvm-out {
+	width: min(19rem, 100%);
+	margin: -0.45rem auto 1.25rem;
+	padding: 0 1.5rem 2rem;
+	overflow: hidden;
+}
+
+.mini-ticket {
+	display: grid;
+	gap: 0.5rem;
+	padding: 1.1rem 1rem 1rem;
+	border-radius: 0 0 10px 10px;
+	background: var(--paper);
+	text-align: left;
+	box-shadow: 0 8px 16px rgb(15 26 51 / 0.22);
+	animation: print-ticket 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+}
+
+.mini-route {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+	color: var(--ink);
+	font-family: var(--font-sign);
+	font-size: 1.15rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.mini-ticket .ticket-number {
+	text-align: left;
+}
+
+@keyframes print-ticket {
+	from {
+		transform: translateY(-100%);
+	}
+}
+
+.signal {
+	display: grid;
+	gap: 0.6rem;
+	justify-items: center;
+	width: 5.25rem;
+	margin: 0 auto 1.75rem;
+	padding: 0.9rem 0;
+	border-radius: 3rem;
+	background: linear-gradient(180deg, #2c3344, #141923);
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.12), var(--elev-3);
+}
+
+.lamp {
+	width: 2.6rem;
+	height: 2.6rem;
+	border-radius: 50%;
+	background: #233328;
+	box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.6);
+}
+
+.lamp-red {
+	background: radial-gradient(circle at 35% 35%, #ff9a8f, #e53935 45%, #a31515);
+	box-shadow: 0 0 20px 5px rgb(229 57 53 / 0.5), inset 0 -2px 3px rgb(0 0 0 / 0.3);
+}
+
+/* Booking tables: scroll on wide containers, stack into cards on narrow ones. */
+
+.booking-tabs {
+	overflow: hidden;
+}
+
+.table-wrap {
+	max-inline-size: 100%;
+	overflow: auto;
+	container-type: inline-size;
+}
+
+.bookings {
+	width: 100%;
+	margin: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: 0.9375rem;
+}
+
+.bookings th,
+.bookings td {
+	padding: 0.85rem 0.9rem;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.bookings thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: #f6f8fb;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+.bookings tbody th {
+	font-weight: 400;
+}
+
+.bookings tbody tr:hover {
+	background: #f8fafc;
+}
+
+.bookings tbody tr:last-child > * {
+	border-bottom: 0;
+}
+
+.bookings .num {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.route-cell {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.route-cell .icon {
+	width: 1rem;
+	height: 1rem;
+	color: var(--muted);
+}
+
+.route-via {
+	display: block;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 400;
+}
+
+.ticket-link {
+	color: var(--night);
+	font-family: var(--font-print);
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+.qr-thumb {
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 4px;
+	image-rendering: pixelated;
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Mid-size containers leave out the Booked date, so Boarding and the rest
+   fit without scrolling sideways. */
+@container (44rem <= width < 82rem) {
+	.bookings .col-booked {
+		display: none;
+	}
+}
+
+/* Narrow containers: each row becomes a compact card with the ticket number and
+   status on top, the route below, then the details in two columns. */
+@container (width < 44rem) {
+	.bookings,
+	.bookings tbody {
+		display: block;
+	}
+
+	.bookings thead {
+		display: none;
+	}
+
+	.bookings tbody tr {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.7rem 1rem;
+		padding: 1rem 1.25rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.bookings tbody tr:last-child {
+		border-bottom: 0;
+	}
+
+	.bookings tbody th,
+	.bookings tbody td {
+		display: grid;
+		align-content: start;
+		gap: 0.1rem;
+		padding: 0;
+		border: 0;
+		white-space: normal;
+		text-align: left;
+		overflow-wrap: anywhere;
+	}
+
+	.bookings tbody th::before,
+	.bookings tbody td::before {
+		content: attr(data-label);
+		color: var(--muted);
+		font-size: 0.75rem;
+	}
+
+	/* The number heads the card; the status sits beside it, top right. */
+	.bookings tbody th {
+		grid-column: 1 / -1;
+		min-height: 1.75rem;
+		align-content: center;
+		padding-right: 6.5rem;
+	}
+
+	.bookings tbody th::before,
+	.bookings .cell-status::before {
+		content: none;
+	}
+
+	.bookings .cell-status {
+		position: absolute;
+		top: 1rem;
+		right: 1.25rem;
+	}
+
+	.bookings .cell-route {
+		grid-row: 2;
+		grid-column: 1 / -1;
+		font-weight: 500;
+	}
+
+	/* The whole card opens the ticket; other links in it stay on top. */
+	.bookings .ticket-link::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+
+	.bookings tbody td a {
+		position: relative;
+		z-index: 1;
+	}
+
+	.bookings .num {
+		text-align: left;
+	}
+
+	.bookings .route-cell {
+		flex-wrap: wrap;
+	}
+}
+
+.empty {
+	display: grid;
+	justify-items: center;
+	gap: 0.75rem;
+	padding: clamp(2rem, 6vw, 3.5rem) 1.5rem;
+	text-align: center;
+}
+
+/* A ticket or pass that has expired loses its colour, and its QR code fades. */
+.ticket.is-expired,
+.pass-card.is-expired {
+	filter: grayscale(1);
+}
+
+.is-expired .qr {
+	opacity: 0.4;
+}
+
+.booking > .welcome {
+	max-width: 60rem;
+	margin: 0 auto 1rem;
+	box-shadow: var(--elev-2);
+}
+
+.empty > .icon {
+	width: 3rem;
+	height: 3rem;
+	color: var(--muted);
+}
+
+.empty p {
+	max-width: 26rem;
+	margin: 0;
+	color: var(--muted);
+}
+
+/* Status labels for tickets and passes ------------------------------------- */
+
+.status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.15rem 0.6rem 0.15rem 0.5rem;
+	border-radius: 999px;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.status::before {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.status-valid {
+	background: #e6f2e7;
+	color: #1b5e20;
+}
+
+.status-ending {
+	background: #fff3d1;
+	color: #7a5000;
+}
+
+.status-expired {
+	background: #eceff4;
+	color: var(--muted);
+}
+
+.status-upcoming {
+	background: #e5eaf5;
+	color: var(--night-2);
+}
+
+/* Filters that come from links (a passenger, a busiest route), each removable. */
+.filter-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0 0 0.75rem;
+	padding: 0;
+	list-style: none;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	min-height: 2.75rem;
+	padding: 0.35rem 0.75rem 0.35rem 1rem;
+	border-radius: 999px;
+	background: var(--surface);
+	box-shadow: var(--elev-1);
+	color: var(--muted);
+	font-size: 0.875rem;
+	text-decoration: none;
+}
+
+.chip:hover {
+	background: var(--surface-sunk);
+	color: var(--ink);
+}
+
+.chip strong {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	color: var(--ink);
+	font-weight: 500;
+}
+
+.chip .icon {
+	width: 1rem;
+	height: 1rem;
+}
+
+.payment-id {
+	font-family: var(--font-print);
+	font-size: 0.8125rem;
+	overflow-wrap: anywhere;
+}
+
+.ticket-input {
+	font-family: var(--font-print);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/* Admin dashboard ----------------------------------------------------------- */
+
+/* Summary figures on a station indicator board: navy panel, yellow figures. */
+.board {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-bottom: 1.5rem;
+	padding: 0.5rem;
+	border-radius: 18px;
+	background:
+		repeating-linear-gradient(180deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+		linear-gradient(180deg, var(--night-2), var(--night));
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -2px 0 rgb(0 0 0 / 0.3), var(--elev-3);
+}
+
+/* Figures line up along the bottom even when a label wraps onto two lines. */
+.board-cell {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	align-items: start;
+	gap: 0.4rem;
+	padding: 1rem 1.25rem;
+}
+
+.board-cell + .board-cell {
+	box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.09);
+}
+
+.board-label {
+	color: rgb(255 255 255 / 0.75);
+	font-size: 0.875rem;
+}
+
+.board-value {
+	align-self: end;
+	color: var(--board);
+	font-family: var(--font-sign);
+	font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+	font-weight: 700;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	text-shadow: 0 0 18px rgb(244 196 48 / 0.35);
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+	.board {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.board-cell:nth-child(3) {
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09);
+	}
+
+	.board-cell:nth-child(4) {
+		box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.09);
+	}
+}
+
+.panel {
+	height: 100%;
+	padding: clamp(1.25rem, 3vw, 1.5rem);
+}
+
+.panel-title {
+	margin: 0;
+	color: var(--night);
+	font-family: var(--font-sign);
+	font-size: 1.35rem;
+	font-weight: 700;
+}
+
+.panel-lede {
+	margin: 0.25rem 0 1.1rem;
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+
+.panel-empty {
+	margin: 0;
+	color: var(--muted);
+}
+
+/* A section heading with its action (Export) on the same line. */
+.section-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin-bottom: 1rem;
+}
+
+.section-head .section-title {
+	margin: 0;
+}
+
+.section-title {
+	scroll-margin-top: 5rem;
+	margin: 0 0 1rem;
+	color: var(--night);
+	font-family: var(--font-sign);
+	font-size: clamp(1.5rem, 3vw, 1.9rem);
+	font-weight: 700;
+}
+
+.route-bars {
+	display: grid;
+	gap: 0.8rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.route-bars li {
+	display: grid;
+	grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.route-name {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem;
+	color: var(--ink);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.route-name:hover {
+	text-decoration: underline;
+}
+
+.route-name .icon {
+	width: 1rem;
+	height: 1rem;
+	color: var(--muted);
+}
+
+.route-bar {
+	height: 0.75rem;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--surface-sunk);
+	box-shadow: inset 0 1px 2px rgb(15 26 51 / 0.16);
+}
+
+.route-bar span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: linear-gradient(180deg, #ffd96a, var(--board) 55%, var(--board-dark));
+	box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.15);
+}
+
+.route-count {
+	min-width: 2ch;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+@media (max-width: 575.98px) {
+	.route-bars li {
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.4rem 0.75rem;
+	}
+
+	.route-bar {
+		grid-row: 2;
+		grid-column: 1 / -1;
+	}
+}
+
+/* Filters above a list, and the foot with paging and export. */
+.filters {
+	display: grid;
+	grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1.3fr) repeat(2, minmax(9.5rem, 1fr)) auto;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+	padding: 1rem;
+}
+
+.filters-compact {
+	grid-template-columns: minmax(0, 1fr) auto;
+	max-width: 40rem;
+}
+
+.filter-actions {
+	display: flex;
+	gap: 0.5rem;
+}
+
+@media (max-width: 991.98px) {
+	.filters:not(.filters-compact) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.filters:not(.filters-compact) .filter-search,
+	.filters:not(.filters-compact) .filter-actions {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 575.98px) {
+	.filters,
+	.filters:not(.filters-compact) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.filter-actions .btn {
+		flex: 1;
+	}
+}
+
+.list-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.75rem 1rem;
+	border-top: 1px solid var(--line);
+}
+
+.list-foot:not(:has(*)) {
+	display: none;
+}
+
+.pager {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+}
+
+.pager p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.pager div {
+	display: flex;
+	gap: 0.5rem;
+}
+
+
+/* Verify a ticket ------------------------------------------------------------ */
+
+.verify {
+	max-width: 54rem;
+}
+
+.verify-form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 1.5rem;
+	padding: 1rem;
+}
+
+@media (max-width: 575.98px) {
+	.verify-form {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.verdict {
+	--verdict: var(--muted);
+	padding: clamp(1.25rem, 3vw, 1.75rem);
+	border-top: 6px solid var(--verdict);
+	border-radius: 18px;
+	background: var(--paper);
+	box-shadow: var(--elev-3);
+}
+
+.verdict-valid {
+	--verdict: var(--go);
+}
+
+.verdict-ending,
+.verdict-upcoming {
+	--verdict: #b37400;
+}
+
+.verdict-expired {
+	--verdict: var(--stop);
+}
+
+.verdict-none {
+	background: var(--surface);
+}
+
+.verdict-head {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+.verdict-head > .icon {
+	width: 2.6rem;
+	height: 2.6rem;
+	color: var(--muted);
+}
+
+.verdict-head p {
+	margin: 0;
+	color: var(--muted);
+}
+
+.verdict-head .ticket-number {
+	display: inline;
+	font-size: 0.875rem;
+}
+
+/* Focused by js/scan.js after a check so it's read out; no ring needed. */
+.verdict-state:focus {
+	outline: none;
+}
+
+.verdict-state {
+	margin: 0;
+	color: var(--verdict);
+	font-family: var(--font-sign);
+	font-size: 2.2rem;
+	font-weight: 700;
+	line-height: 1.05;
+}
+
+.verdict-none .verdict-state {
+	color: var(--night);
+}
+
+.verdict-facts {
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	margin: 1.25rem 0;
+	padding-top: 1.25rem;
+	border-top: 1px dashed var(--line);
+}
+
+/* The ticket number gets two columns so it stays on one line. */
+.verdict-facts > div:first-child {
+	grid-column: span 2;
+}
+
+.verdict-facts .ticket-number {
+	font-size: 0.8125rem;
+	text-align: left;
+}
+
+/* A lit signal lamp: green for valid, amber for a pass in its last week or a
+   ticket not usable yet, red for expired. */
+.signal-lamp {
+	flex: none;
+	width: 2.6rem;
+	height: 2.6rem;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 35%, #b9f6ca, #43a047 45%, #1b5e20);
+	box-shadow: 0 0 20px 5px rgb(67 160 71 / 0.45), inset 0 -2px 3px rgb(0 0 0 / 0.3);
+}
+
+.verdict-ending .signal-lamp,
+.verdict-upcoming .signal-lamp {
+	background: radial-gradient(circle at 35% 35%, #fff3b0, #f9a825 45%, #a86400);
+	box-shadow: 0 0 20px 5px rgb(249 168 37 / 0.45), inset 0 -2px 3px rgb(0 0 0 / 0.3);
+}
+
+.verdict-expired .signal-lamp {
+	background: radial-gradient(circle at 35% 35%, #ff9a8f, #e53935 45%, #a31515);
+	box-shadow: 0 0 20px 5px rgb(229 57 53 / 0.5), inset 0 -2px 3px rgb(0 0 0 / 0.3);
+}
+
+.scanner {
+	width: min(26rem, calc(100% - 2rem));
+	padding: 1.25rem;
+	border: 0;
+	border-radius: 20px;
+	background: var(--surface);
+	box-shadow: var(--elev-5);
+}
+
+.scanner::backdrop {
+	background: rgb(15 26 51 / 0.6);
+}
+
+.scanner-view {
+	position: relative;
+	aspect-ratio: 1;
+	margin: 1rem 0 0.75rem;
+	overflow: hidden;
+	border-radius: 14px;
+	background: #000;
+}
+
+.scanner-view video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.scanner-frame {
+	position: absolute;
+	inset: 18%;
+	border: 3px solid var(--board);
+	border-radius: 12px;
+	box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35);
+}
+
+.scanner-status {
+	margin: 0 0 1rem;
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ripple {
+		display: none;
+	}
+
+	.mini-ticket {
+		animation: none;
+	}
+
+	.btn,
+	.swap,
+	.tabs .nav-link::after {
+		transition: none;
+	}
 }

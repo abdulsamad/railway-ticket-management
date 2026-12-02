@@ -1,0 +1,27 @@
+# Apache rules for the app, used by Docker and by XAMPP or MAMP alike.
+# Needs mod_rewrite, which XAMPP and MAMP turn on by default.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# Only the pages, css, js and assets are public. Settings (.env), city.php, the
+# PHP includes, bundled libraries, SQL, tests and docs answer "not found".
+RewriteRule (^|/)\. - [R=404,L]
+RewriteRule ^(city\.php|includes|phpqrcode|razorpay-php|database|tests|docker|screenshots)(/|$) - [R=404,L]
+RewriteRule \.(sql|md|yml|sh)$ - [R=404,L]
+
+# Pages have no .php in their address: /user, /admin/dashboard, / for index.php.
+# Old links that still say .php are sent to the clean address.
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s([^?\s]*/)index\.php[?\s]
+RewriteRule (^|/)index\.php$ %1 [R=301,NE,L]
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s([^?\s]+)\.php[?\s]
+RewriteRule \.php$ %1 [R=301,NE,L]
+
+# /user runs user.php, when there is one.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+)$ $1.php [L]

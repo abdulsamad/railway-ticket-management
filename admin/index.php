@@ -2,7 +2,7 @@
 	require __DIR__ . '/../includes/app.php';
 
 	if (isset($_SESSION['admin_uid'])) {
-		redirect('dashboard.php');
+		redirect('dashboard');
 	}
 
 	$error = '';
@@ -12,78 +12,44 @@
 		} else {
 			$adminUid = authenticate($conn, 'admin', trim(post_string('adminUidorPhone')), post_string('password'));
 			if ($adminUid === null) {
-				$error = "Sorry! You've entered invalid credentials.";
+				$error = "That username or phone number and password don't match. Check them and try again.";
 			} else {
 				// New session id on login prevents session fixation.
 				session_regenerate_id(true);
 				$_SESSION['admin_uid'] = $adminUid;
-				redirect('dashboard.php');
+				redirect('dashboard');
 			}
 		}
 	}
 ?>
-
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-	<meta charset="UTF-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<title>RailMumbai Admin LogIn</title>
-	<link rel="shortcut icon" href="../assets/favicon.png">
-	<link rel="stylesheet" href="../css/bootstrap.min.css">
-	<link rel="stylesheet" href="../css/style.css">
-</head>
-
-<body>
-	<div class="loader" id="loader">
-		<div class="spinner-border text-success" role="status">
-			<span class="sr-only">Loading...</span>
-		</div>
-	</div>
-
-	<div class="d-none" id="main">
-		<nav id="navbar" class="navbar navbar-expand-lg navbar-dark">
-			<div class="container">
-				<a class="navbar-brand" href="index.php">RailMumbai</a>
+<?php page_start('Admin sign in', ['base' => '../']); ?>
+	<section class="auth">
+		<div class="container auth-grid">
+			<div class="auth-intro">
+				<?php echo signboard('Station office') ?>
+				<p>Staff sign in to see every journey ticket and season pass booked on <?php echo e(CITY['name']) ?>.</p>
 			</div>
-		</nav>
-
-		<div class="container my-2">
-			<h1>Admin LogIn</h1>
-		</div>
-
-		<form action="index.php" method="POST">
-			<div class="container">
-				<?php echo csrf_field() ?>
+			<div class="auth-card">
+				<h1>Admin sign in</h1>
+				<p class="lede">Use your admin username or phone number.</p>
 				<?php if ($error !== '') { ?>
-					<div class='alert alert-danger' role='alert'><?php echo e($error) ?></div>
+				<div class="notice notice-error" role="alert"><?php echo icon('close') ?><span><?php echo e($error) ?></span></div>
 				<?php } ?>
-				<div class="input-group flex-nowrap my-4">
-					<div class="input-group-prepend">
-						<span class="input-group-text">🆔</span>
+				<form action="./" method="POST" class="stack">
+					<?php echo csrf_field() ?>
+					<div class="form-floating">
+						<input type="text" class="form-control" id="login" name="adminUidorPhone" placeholder="Username or phone" value="<?php echo e(post_string('adminUidorPhone')) ?>" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+						<label for="login">Username or phone</label>
 					</div>
-					<input type="text" name="adminUidorPhone" class="form-control" placeholder="UID or Phone" required>
-				</div>
-				<div class="input-group flex-nowrap my-4">
-					<div class="input-group-prepend">
-						<span class="input-group-text">🔒</span>
+					<div class="form-floating password-field">
+						<input type="password" class="form-control" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
+						<label for="password">Password</label>
+						<button type="button" class="reveal" data-reveal="password" aria-pressed="false" aria-label="Show password"><?php echo icon('visibility') ?></button>
 					</div>
-					<input type="password" name="password" class="form-control" placeholder="Password" required>
-				</div>
-				<div class="mb-3">
-					<p class="text-muted">Don't have a account yet. Ask your seniors.</p>
-				</div>
-				<button type="submit" class="btn btn-success">Submit</button>
+					<button type="submit" class="btn btn-go w-100"><?php echo icon('login') ?>Sign in</button>
+				</form>
+				<p class="auth-switch">Booking a journey? <a href="../">Passenger sign in</a></p>
 			</div>
-		</form>
-	</div>
-
-	<script src="../js/jquery.min.js"></script>
-	<script src="../js/bootstrap.min.js"></script>
-	<script src="../js/main.js"></script>
-</body>
-
-</html>
+		</div>
+	</section>
+<?php page_end(['base' => '../']); ?>
