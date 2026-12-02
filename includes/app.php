@@ -44,6 +44,22 @@ function post_string(string $key): string
 	return is_string($value) ? $value : '';
 }
 
+// Returns the logged-in user's uid, or sends the visitor to the login page.
+function require_user(): string
+{
+	if (!isset($_SESSION['uid'])) {
+		redirect('index.php');
+	}
+	return $_SESSION['uid'];
+}
+
+function require_admin(): void
+{
+	if (!isset($_SESSION['admin_uid'])) {
+		redirect('index.php');
+	}
+}
+
 function csrf_field(): string
 {
 	if (empty($_SESSION['csrf_token'])) {

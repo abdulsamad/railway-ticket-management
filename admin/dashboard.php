@@ -2,17 +2,13 @@
 	require __DIR__ . '/../includes/app.php';
 	require __DIR__ . '/../phpqrcode/qrlib.php';
 
-	if(!isset($_SESSION['admin_uid'])){
-		header('Location: index.php');
-		die();
-	}
+	require_admin();
 
 	$sql = "SELECT * FROM ticketgeneration";
 	$result = $conn->query($sql);
 
 	$sql1 = "SELECT * FROM passgeneration";
 	$result1 = $conn->query($sql1);
-
 ?>
 
 <!DOCTYPE html>

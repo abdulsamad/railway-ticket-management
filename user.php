@@ -2,9 +2,7 @@
 	require __DIR__ . '/includes/app.php';
 	require __DIR__ . '/razorpay-php/Razorpay.php';
 
-   if(!isset($_SESSION['uid'])){
-      header('Location: index.php');
-   }
+	require_user();
 
 	use Razorpay\Api\Api;
    

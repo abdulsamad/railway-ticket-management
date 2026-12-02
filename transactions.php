@@ -2,7 +2,7 @@
 	require __DIR__ . '/includes/app.php';
 	require __DIR__ . '/phpqrcode/qrlib.php';
 
-	$uid = $_SESSION['uid'];
+	$uid = require_user();
 
 	$stmt = $conn->prepare('SELECT * FROM ticketgeneration WHERE uid = ?');
 	$stmt->bind_param('s', $uid);
