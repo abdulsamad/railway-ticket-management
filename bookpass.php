@@ -45,16 +45,17 @@
 			$uniqueTicketNo = 'RM'.$currentTime.$_SESSION['uidorPhone'];
 			$amount = $_SESSION['amount'];
 			
-			$sql1 = "INSERT INTO passbooking (uid, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time) VALUES ('$uid', '$source', '$destination', '$via', '$class', '$duration', '$valid_from', '$valid_to', '$amount', '$valid_from')";
+			$stmt = $conn->prepare('INSERT INTO passbooking (uid, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+			$stmt->bind_param('ssssiissis', $uid, $source, $destination, $via, $class, $duration, $valid_from, $valid_to, $amount, $valid_from);
+			$stmt->execute();
 
-			$conn->query($sql1);
+			$stmt = $conn->prepare('INSERT INTO passgeneration (uid, ticket_no, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+			$stmt->bind_param('sssssiississ', $uid, $uniqueTicketNo, $source, $destination, $via, $class, $duration, $valid_from, $valid_to, $amount, $valid_from, $uniqueTicketNo);
 
-			$sql = "INSERT INTO passgeneration (uid, ticket_no, source, destination, via, class, duration, valid_from, valid_to, fare, booking_time, barcode) VALUES ('$uid', '$uniqueTicketNo', '$source', '$destination', '$via', '$class', '$duration', '$valid_from', '$valid_to', '$amount', '$valid_from', '$uniqueTicketNo')";
-	
-			if ($conn->query($sql) === TRUE) {
+			if ($stmt->execute() === TRUE) {
 				$queryResult = true;
 			} else {
-				$error = "Error: " . $sql . "<br>" . $conn->error;
+				$error = "Error: " . $conn->error;
 				$queryResult = true;
 			}
 		} else {

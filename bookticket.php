@@ -46,16 +46,17 @@
 			$uniqueTicketNo = 'RM'.$currentTimeStamp.$_SESSION['uidorPhone'];
 			$amount = $_SESSION['amount'];
 			
-			$sql1 = "INSERT INTO ticketgeneration (ticket_no, uid, source, destination, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES ('$uniqueTicketNo','$uid', '$source', '$destination', '$class', '$type', '$number', '$amount', '$boardingtime', '$currentTimeDate', '$uniqueTicketNo')";
+			$stmt = $conn->prepare('INSERT INTO ticketgeneration (ticket_no, uid, source, destination, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+			$stmt->bind_param('ssssisiisss', $uniqueTicketNo, $uid, $source, $destination, $class, $type, $number, $amount, $boardingtime, $currentTimeDate, $uniqueTicketNo);
+			$stmt->execute();
 
-			$conn->query($sql1);
+			$stmt = $conn->prepare('INSERT INTO ticketbooking (uid, source, destination, via, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+			$stmt->bind_param('ssssisiisss', $uid, $source, $destination, $via, $class, $type, $number, $amount, $boardingtime, $currentTimeDate, $uniqueTicketNo);
 
-			$sql = "INSERT INTO ticketbooking (uid, source, destination, via, class, type, no_of_ticket, fare, boarding_time, booking_time, barcode) VALUES ('$uid', '$source', '$destination', '$via', '$class', '$type', '$number', '$amount', '$boardingtime', '$currentTimeDate', '$uniqueTicketNo')";
-	
-			if ($conn->query($sql) === TRUE) {
+			if ($stmt->execute() === TRUE) {
 				$queryResult = true;
 			} else {
-				$error = "Error: " . $sql . "<br>" . $conn->error;
+				$error = "Error: " . $conn->error;
 				$queryResult = true;
 			}
 		} else {

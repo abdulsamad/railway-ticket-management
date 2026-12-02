@@ -6,10 +6,12 @@
     mkdir('temp/', 0777, true);
 	}
 
-	$id = $_GET['id'];
-	$id = mysqli_real_escape_string($conn, $id);
-	$sql = "SELECT * FROM ticketgeneration WHERE barcode='$id'";
-	$result = $conn->query($sql);
+	$id = $_GET['id'] ?? '';
+	$id = is_string($id) ? $id : '';
+	$stmt = $conn->prepare('SELECT * FROM ticketgeneration WHERE barcode = ?');
+	$stmt->bind_param('s', $id);
+	$stmt->execute();
+	$result = $stmt->get_result();
 
 
 	if($result-> num_rows > 0){

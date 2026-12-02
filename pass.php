@@ -6,9 +6,12 @@
     mkdir('temp/', 0777, true);
 	}
 
-	$id = $_GET['id'];
-	$sql = "SELECT * FROM passgeneration WHERE barcode='$id'";
-	$result = $conn->query($sql);
+	$id = $_GET['id'] ?? '';
+	$id = is_string($id) ? $id : '';
+	$stmt = $conn->prepare('SELECT * FROM passgeneration WHERE barcode = ?');
+	$stmt->bind_param('s', $id);
+	$stmt->execute();
+	$result = $stmt->get_result();
 
 
 	if($result->num_rows > 0){

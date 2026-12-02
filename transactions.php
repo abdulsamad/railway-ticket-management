@@ -3,12 +3,16 @@
 	require __DIR__ . '/phpqrcode/qrlib.php';
 
 	$uid = $_SESSION['uidorPhone'];
-	$sql = "SELECT * FROM ticketgeneration WHERE uid='$uid'";
-	$result = $conn->query($sql);
 
-	$sql1 = "SELECT * FROM passgeneration WHERE uid='$uid'";
-	$result1 = $conn->query($sql1);
+	$stmt = $conn->prepare('SELECT * FROM ticketgeneration WHERE uid = ?');
+	$stmt->bind_param('s', $uid);
+	$stmt->execute();
+	$result = $stmt->get_result();
 
+	$stmt = $conn->prepare('SELECT * FROM passgeneration WHERE uid = ?');
+	$stmt->bind_param('s', $uid);
+	$stmt->execute();
+	$result1 = $stmt->get_result();
 ?>
 
 <!DOCTYPE html>
