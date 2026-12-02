@@ -32,7 +32,7 @@ CREATE TABLE `admin` (
   `id` int NOT NULL,
   `uid` varchar(50) NOT NULL,
   `phone` varchar(50) NOT NULL,
-  `password` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `trn_date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -41,7 +41,7 @@ CREATE TABLE `admin` (
 --
 
 INSERT INTO `admin` (`id`, `uid`, `phone`, `password`, `trn_date`) VALUES
-(1, 'admin', '8928561564', '21232f297a57a5a743894a0e4a801fc3', '2021-04-03 10:59:48');
+(1, 'admin', '8928561564', '$2y$10$TS7BC/lE266pNT1YITMR/OUAq/Ekg8k71pbKY8TMvMfhoTzgcI8le', '2021-04-03 10:59:48');
 
 -- --------------------------------------------------------
 
@@ -133,7 +133,7 @@ CREATE TABLE `users` (
   `id` int NOT NULL,
   `uid` varchar(50) NOT NULL,
   `phone` varchar(50) NOT NULL,
-  `password` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `trn_date` datetime NOT NULL
 );
 
@@ -142,7 +142,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `uid`, `phone`, `password`, `trn_date`) VALUES
-(1, 'test', '1234567890', 'da866cabf093419a02d56b080e03072f', '2021-04-07 17:20:36');
+(1, 'test', '1234567890', '$2y$10$JAziZvFVUxzBeKPXq5A5UOkozTEH3fpy0H2dBo19XH0BjaLTYslIq', '2021-04-07 17:20:36');
 
 --
 -- Indexes for dumped tables

@@ -20,6 +20,8 @@ Requirements: PHP 7.4+ with the `mysqli` and `gd` extensions, MySQL 8, and a [Ra
    mysql -u railway -p railway < railway.sql
    ```
 
+   Already have a database from an older version? Re-import `railway.sql`. Passwords are now stored with `password_hash()`, so accounts created with the old MD5 hashes can no longer log in.
+
 3. Copy the config template, add your Razorpay key ID, key secret, and display currency (for example `INR`), and change the database settings if yours differ:
 
    ```bash

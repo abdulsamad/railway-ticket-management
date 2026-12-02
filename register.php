@@ -6,8 +6,6 @@
 		$uid = mysqli_real_escape_string($conn, $uid); 
 		$phone = stripslashes($_POST['phone']);
 		$phone = mysqli_real_escape_string($conn, $phone);
-		$password = stripslashes($_POST['password']);
-		$password = mysqli_real_escape_string($conn, $password);
 		$trn_date = date("Y-m-d H:i:s");
 
 		$sql=mysqli_query($conn, "SELECT * FROM users WHERE uid='$uid' OR phone='$uid'");
@@ -17,7 +15,7 @@
 							Sorry! User with same UID or Phone already exists.
 						</div>";
 		} else {
-			$query = "INSERT into `users` (uid, password, phone, trn_date) VALUES ('$uid', '".md5($password)."', '$phone', '$trn_date')";
+			$query = "INSERT into `users` (uid, password, phone, trn_date) VALUES ('$uid', '".password_hash($_POST['password'], PASSWORD_DEFAULT)."', '$phone', '$trn_date')";
 			$result = mysqli_query($conn, $query);
 		}
 	}

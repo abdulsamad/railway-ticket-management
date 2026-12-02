@@ -45,8 +45,7 @@ function authenticate(mysqli $conn, string $table, string $login, string $passwo
 	$stmt->execute();
 	$result = $stmt->get_result();
 	while ($row = $result->fetch_assoc()) {
-		// Legacy hash: md5 of the stripslashed, escaped password, as register.php stores it.
-		if (hash_equals($row['password'], md5($conn->real_escape_string(stripslashes($password))))) {
+		if (password_verify($password, $row['password'])) {
 			return $row['uid'];
 		}
 	}
