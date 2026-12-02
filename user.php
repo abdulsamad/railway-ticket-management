@@ -191,8 +191,8 @@
                   <div class="row justify-content-center align-items-start">
                      <div class="col-lg-4 text-white">
                         <div class="form-group">
-                           <label for="source">Source</label>
-                           <input type="text" name="source" class="form-control" id="source" placeholder="Source" required>
+                           <label for="pass-source">Source</label>
+                           <input type="text" name="source" class="form-control" id="pass-source" placeholder="Source" required>
                         </div>
                         <p>Class</p>
                         <div class="form-check form-check-inline">
@@ -208,8 +208,8 @@
                            </label>
                         </div>
                         <div class="form-group">
-                           <label for="via">Via</label>
-                           <select name="via" class="form-control" id="via" required>
+                           <label for="pass-via">Via</label>
+                           <select name="via" class="form-control" id="pass-via" required>
                               <?php foreach (VIA_STATIONS as $station) { ?>
                               <option value="<?php echo e($station) ?>"><?php echo e($station) ?></option>
                               <?php } ?>
@@ -218,8 +218,8 @@
                      </div>
                      <div class="col-lg-4 text-white">
                         <div class="form-group">
-                           <label for="destination">Destination</label>
-                           <input type="text" name="destination" class="form-control" id="destination"
+                           <label for="pass-destination">Destination</label>
+                           <input type="text" name="destination" class="form-control" id="pass-destination"
                               placeholder="Destination" required>
                         </div>
                         <p>Duration</p>
