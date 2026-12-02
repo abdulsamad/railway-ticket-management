@@ -1,5 +1,5 @@
 <?php
-	session_start();
+	require __DIR__ . '/includes/app.php';
 
 	// Destroying All Sessions
 	if(session_destroy()){

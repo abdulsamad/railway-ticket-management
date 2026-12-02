@@ -6,7 +6,7 @@ Simple Railway Ticket Management System with [Razorpay](https://razorpay.com) Pa
 
 Requirements: PHP 7.4+ with the `mysqli` and `gd` extensions, MySQL 8, and a [Razorpay](https://razorpay.com) account (test mode keys are enough).
 
-1. Create the database and user that `db/conn.php` expects:
+1. Create the database and user (these match the defaults in `config.sample.php`):
 
    ```sql
    CREATE DATABASE railway;
@@ -20,7 +20,7 @@ Requirements: PHP 7.4+ with the `mysqli` and `gd` extensions, MySQL 8, and a [Ra
    mysql -u railway -p railway < railway.sql
    ```
 
-3. Copy the config template and add your Razorpay key ID, key secret, and display currency (for example `INR`):
+3. Copy the config template, add your Razorpay key ID, key secret, and display currency (for example `INR`), and change the database settings if yours differ:
 
    ```bash
    cp config.sample.php config.php

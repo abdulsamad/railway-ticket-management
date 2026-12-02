@@ -1,5 +1,5 @@
 <?php
-	require ("./db/conn.php");
+	require __DIR__ . '/includes/app.php';
 	
 	if (isset($_POST['uid']) && isset($_POST['phone']) && isset($_POST['password'])){
 		$uid = stripslashes($_POST['uid']);

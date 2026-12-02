@@ -1,6 +1,5 @@
 <?php
-	require ("./db/conn.php");
-	session_start();
+	require __DIR__ . '/includes/app.php';
 
 	if(isset($_SESSION['uidorPhone'])){
 		header('Location: user.php');

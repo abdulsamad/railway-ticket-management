@@ -1,8 +1,6 @@
 <?php
-	require ('./db/conn.php');
-	require ('./config.php');
-	require ('razorpay-php/Razorpay.php');
-  session_start();
+	require __DIR__ . '/includes/app.php';
+	require __DIR__ . '/razorpay-php/Razorpay.php';
 
 	if(!isset($_SESSION['uidorPhone'])){
 		header('Location: index.php');

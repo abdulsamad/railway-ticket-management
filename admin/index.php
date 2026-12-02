@@ -1,6 +1,5 @@
 <?php
-	require ("../db/conn.php");
-	session_start();
+	require __DIR__ . '/../includes/app.php';
 
 	if(isset($_SESSION['adminUidorPhone'])){
 		header('Location: dashboard.php');

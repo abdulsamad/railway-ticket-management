@@ -1,7 +1,6 @@
 <?php
-	require ("./db/conn.php");
-	require ("./phpqrcode/qrlib.php");
-	session_start();
+	require __DIR__ . '/includes/app.php';
+	require __DIR__ . '/phpqrcode/qrlib.php';
 
 	$uid = $_SESSION['uidorPhone'];
 	$sql = "SELECT * FROM ticketgeneration WHERE uid='$uid'";
